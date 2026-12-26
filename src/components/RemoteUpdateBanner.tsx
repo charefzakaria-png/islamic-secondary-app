@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Download, RefreshCw, Sparkles, X } from 'lucide-react';
 import { useTheme } from '../app/ThemeContext';
 import {
+  DEFAULT_APP_CONFIG,
   fetchAppConfig,
   subscribeAppConfigUpdates,
 } from '../services/appConfigAndEncouragement';
@@ -20,14 +21,33 @@ export const RemoteUpdateBanner: React.FC = () => {
 
   useEffect(() => {
     let active = true;
+    const refreshRemoteConfig = () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      void fetchAppConfig().then((cfg) => {
+        if (active) setConfig(cfg);
+      });
+    };
+
+    // فحص فوري عند فتح التطبيق
     void fetchAppConfig().then((cfg) => {
       if (active) setConfig(cfg);
     });
+
+    // إعادة الفحص تلقائياً فور عودة الإنترنت أو العودة للتطبيق (مهم لوضع الأوفلاين في APK وPWA)
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshRemoteConfig();
+    };
+    window.addEventListener('online', refreshRemoteConfig);
+    document.addEventListener('visibilitychange', onVisibility);
+
     const unsub = subscribeAppConfigUpdates((cfg) => {
       if (active) setConfig(cfg);
     });
+
     return () => {
       active = false;
+      window.removeEventListener('online', refreshRemoteConfig);
+      document.removeEventListener('visibilitychange', onVisibility);
       unsub();
     };
   }, []);
@@ -43,11 +63,13 @@ export const RemoteUpdateBanner: React.FC = () => {
 
   const platform = detectSourcePlatform();
   const isApk = platform === 'android_apk';
+  const apkUrl =
+    (config.apkDownloadUrl || '').trim() || DEFAULT_APP_CONFIG.apkDownloadUrl;
 
   const handleUpdateClick = () => {
     playFeedback('success');
-    if (isApk && config.apkDownloadUrl) {
-      window.open(config.apkDownloadUrl, '_blank', 'noopener,noreferrer');
+    if (isApk) {
+      window.open(apkUrl, '_blank', 'noopener,noreferrer');
       return;
     }
 

@@ -188,7 +188,7 @@ export const AdminAppConfigManager: React.FC = () => {
                   onChange={(e) =>
                     setConfig((prev) => ({ ...prev, latestVersion: e.target.value }))
                   }
-                  placeholder="1.1.0"
+                  placeholder="1.2.0"
                   className="glass-input w-full rounded-xl px-3 py-2 text-xs font-mono"
                 />
               </div>
@@ -223,7 +223,7 @@ export const AdminAppConfigManager: React.FC = () => {
                 onChange={(e) =>
                   setConfig((prev) => ({ ...prev, apkDownloadUrl: e.target.value }))
                 }
-                placeholder="https://github.com/charefzakaria-png/islamic-secondary-app/releases/latest"
+                placeholder="https://github.com/charefzakaria-png/islamic-secondary-app/releases/latest/download/islamic-secondary-app-charef.apk"
                 className="glass-input w-full rounded-xl px-3 py-2 text-xs font-mono"
               />
             </div>

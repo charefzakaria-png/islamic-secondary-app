@@ -169,8 +169,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
             className="flex items-center gap-2.5 cursor-pointer min-w-0"
           >
             <img
-              src="/logos/platform-emblem.jpg"
-              alt="شعار المنصة"
+              src="/logos/app-icon-192.png"
+              alt="أيقونة منصة العلوم الإسلامية للتعليم الثانوي"
               className="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0"
               style={{ border: '1px solid var(--border-gold)' }}
               onError={(e) => {

@@ -1,4 +1,4 @@
-const APP_CACHE = 'islamic-secondary-shell-v1.1.0';
+const APP_CACHE = 'islamic-secondary-shell-v1.2.0';
 const MEDIA_CACHE = 'islamic-secondary-media-v1';
 const DATA_CACHE = 'islamic-secondary-data-v1';
 
@@ -8,6 +8,7 @@ const PRECACHE_URLS = [
   '/manifest.webmanifest',
   '/logos/app-icon-192.png',
   '/logos/app-icon-512.png',
+  '/logos/splash-screen.png',
   '/logos/school-emblem.png',
   '/logos/platform-emblem.jpg',
   '/patterns/islamic-star.svg',

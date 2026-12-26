@@ -30,12 +30,12 @@ export const PRESET_TEACHER_BADGES = [
 export const DEFAULT_APP_CONFIG: AppConfigRecord = {
   bacExamDate: '2027-06-15T08:00:00+01:00',
   bacExamLabel: 'امتحان شهادة البكالوريا — دورة جوان 2027',
-  latestVersion: '1.1.0',
+  latestVersion: '1.2.0',
   v1LatestVersion: '2.7.0',
   updateNotes:
-    'العدّ التنازلي للبكالوريا، رسائل تشجيع الأستاذ شارف زكرياء، ومزامنة الأوفلاين.',
+    'نسخة أندرويد رسمية موقّعة (v1.2.0)، الأيقونة الإسلامية الملكية، العدّ التنازلي للبكالوريا، رسائل تشجيع الأستاذ شارف زكرياء، ومزامنة الأوفلاين.',
   apkDownloadUrl:
-    'https://github.com/charefzakaria-png/islamic-secondary-app/releases/latest',
+    'https://github.com/charefzakaria-png/islamic-secondary-app/releases/latest/download/islamic-secondary-app-charef.apk',
 };
 
 function safeGet(key: string): string | null {

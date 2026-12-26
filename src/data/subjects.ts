@@ -6,24 +6,23 @@ export const SUBJECT_REGISTRY: Record<SubjectId, SubjectDefinition> = {
     title: 'العلوم الإسلامية',
     shortTitle: 'العلوم الإسلامية',
     subtitle: 'المجموعات التدريبية والاختبار المخصص',
-    badge: '13 مجموعة • 260 سؤالاً',
+    badge: '23 مجموعة • 380 سؤالاً',
     description:
       'الاختبارات التفاعلية وفق المنهاج الرسمي والمذهب المالكي مع التصحيح المفصّل وشهادات النجاح.',
     accentTheme: 'emerald',
-    questionCountLabel: '260 سؤالاً معتمداً',
+    questionCountLabel: '380 سؤالاً معتمداً',
     isActive: true,
   },
   history_geo: {
     id: 'history_geo',
     title: 'التاريخ والجغرافيا',
     shortTitle: 'التاريخ والجغرافيا',
-    subtitle: 'الشخصيات، التواريخ، المصطلحات والاقتصاد العالمي',
-    badge: '5 تحديات • 100 سؤال',
-    description:
-      'تحديات تفاعلية فورية التصحيح والتعليل مطابقة لمنهاج السنة الثالثة ثانوي بكالوريا الجزائر.',
+    subtitle: 'غير مفعّلة في النسخة المستقلة للعلوم الإسلامية',
+    badge: '',
+    description: '',
     accentTheme: 'navy_amber',
-    questionCountLabel: '100 سؤال معلمي',
-    isActive: true,
+    questionCountLabel: '',
+    isActive: false,
   },
 };
 

@@ -67,8 +67,8 @@ export const SplashScreen: React.FC = () => {
         >
           <div className="mt-4 flex items-center justify-center gap-4">
             <img
-              src="/logos/platform-emblem.jpg"
-              alt="شعار منصة تحدي البكالوريا"
+              src="/logos/app-icon-512.png"
+              alt="أيقونة منصة العلوم الإسلامية للتعليم الثانوي"
               className="w-20 h-20 rounded-2xl object-cover shadow-lg"
               style={{ border: '2px solid var(--border-gold)' }}
               onError={(e) => {

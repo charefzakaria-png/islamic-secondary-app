@@ -1,4 +1,4 @@
-name: Build Android APK (منصة العلوم الإسلامية للتعليم الثانوي)
+name: Build Android Release APK (منصة العلوم الإسلامية للتعليم الثانوي)
 
 on:
   push:
@@ -47,37 +47,94 @@ jobs:
           node scripts/prepare-android-assets.mjs
           npx cap sync android
 
-      - name: Compile installable Android APK (Gradle)
+      - name: Compile Production Release Android APK (Gradle)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
-      - name: Prepare final APK file
+      - name: Zipalign, Sign (V1+V2+V3) & Verify Production Release APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
+          set -euo pipefail
           mkdir -p apk-output
-          cp android/app/build/outputs/apk/debug/app-debug.apk "apk-output/islamic-secondary-app-charef.apk"
-          ls -lh apk-output/
+          BUILD_TOOLS=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/"* | sort -V | tail -n 1)
+          echo "Using Android build-tools: $BUILD_TOOLS"
 
-      - name: Upload APK Artifact (Direct Actions Download)
+          UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [ ! -f "$UNSIGNED_APK" ] && [ -f "android/app/build/outputs/apk/release/app-release.apk" ]; then
+            UNSIGNED_APK="android/app/build/outputs/apk/release/app-release.apk"
+          fi
+          if [ ! -f "$UNSIGNED_APK" ]; then
+            echo "ERROR: Release APK not found!"
+            ls -la android/app/build/outputs/apk/release/ || true
+            exit 1
+          fi
+
+          KS_FILE="charef-release.keystore"
+          KS_ALIAS="${ANDROID_KEY_ALIAS:-charef_islamic}"
+          KS_PASS="${ANDROID_KEYSTORE_PASS:-CharefBac2027Islamic}"
+          KEY_PASS="${ANDROID_KEY_PASS:-$KS_PASS}"
+
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KS_FILE"
+          else
+            keytool -genkeypair -v \
+              -storetype PKCS12 \
+              -keystore "$KS_FILE" \
+              -storepass "$KS_PASS" \
+              -keypass "$KEY_PASS" \
+              -alias "$KS_ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Prof Charef Zakaria, OU=Islamic Sciences, O=Bac Sciences Islamiques, L=Ain Touta, ST=Batna, C=DZ"
+          fi
+
+          "$BUILD_TOOLS/zipalign" -p -f 4 \
+            "$UNSIGNED_APK" \
+            "apk-output/app-release-aligned.apk"
+
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$KS_FILE" \
+            --ks-key-alias "$KS_ALIAS" \
+            --ks-pass "pass:$KS_PASS" \
+            --key-pass "pass:$KEY_PASS" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "apk-output/islamic-secondary-app-charef.apk" \
+            "apk-output/app-release-aligned.apk"
+
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "apk-output/islamic-secondary-app-charef.apk"
+          rm -f "apk-output/app-release-aligned.apk" "$KS_FILE"
+          ls -lh "apk-output/islamic-secondary-app-charef.apk"
+
+      - name: Upload Signed Release APK Artifact (Direct Actions Download)
         uses: actions/upload-artifact@v4
         with:
-          name: islamic-secondary-app-apk
+          name: islamic-secondary-app-release-apk
           path: apk-output/islamic-secondary-app-charef.apk
           retention-days: 90
 
-      - name: Publish APK to GitHub Release (Latest Download Link)
+      - name: Publish Signed Release APK to GitHub Release (Latest Download Link)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          name: منصة العلوم الإسلامية للتعليم الثانوي — الإصدار 1.1.0 (APK)
+          tag_name: v1.2.0
+          name: منصة العلوم الإسلامية للتعليم الثانوي — الإصدار 1.2.0 (Signed Release APK)
           body: |
-            تطبيق أندرويد رسمي (يعمل 100% أوفلاين بدون إنترنت) لمنصة العلوم الإسلامية للتعليم الثانوي (1AS • 2AS • 3AS) — إشراف الأستاذ شارف زكرياء.
+            تطبيق أندرويد رسمي موقّع (Production Signed Release APK — يعمل 100% أوفلاين بدون إنترنت) لمنصة العلوم الإسلامية للتعليم الثانوي (1AS • 2AS • 3AS) — إشراف الأستاذ شارف زكرياء.
 
-            - 64 درساً مشكولاً مع مخططات تفاعلية وملخصات PDF
-            - حوليات البكالوريا الرسمية (2015–2026) والتجريبية
-            - 23 مجموعة تحدي (380 سؤالاً) + 108 بطاقات ريلز صوتية + صيد الفخاخ
-            - مزامنة تلقائية لمشاركات الأوفلاين مع لوحة الأستاذ + رسائل التشجيع + العدّ التنازلي للبكالوريا 2027
+            ### ما الجديد في الإصدار 1.2.0:
+            - نسخة إنتاج رسمية موقّعة (`assembleRelease` + `zipalign` + `apksigner` V1/V2/V3) متوافقة مع Android 5.1 حتى Android 16.
+            - ضبط مقاسات الأيقونة الملكية بدقة (48–192px) وتفعيل `largeHeap` لعرض صور البكالوريا بسلاسة على جميع الهواتف.
+            - تشغيل فوري أوفلاين بدون انتظار أي سكربتات خارجية.
+            - 64 درساً مشكولاً مع مخططات تفاعلية وملخصات PDF + حوليات البكالوريا الرسمية (2015–2026) والتجريبية.
+            - 23 مجموعة تحدي (380 سؤالاً) + 108 بطاقات ريلز صوتية + صيد الفخاخ + مزامنة تلقائية مع لوحة الأستاذ.
           files: apk-output/islamic-secondary-app-charef.apk
           make_latest: true
         env:
