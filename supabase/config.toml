@@ -1,0 +1,39 @@
+project_id = "bac-sciences-islamiques-2027"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[functions.auth-telegram]
+verify_jwt = false
+
+[functions.student-api]
+verify_jwt = false
+
+[functions.start-attempt]
+verify_jwt = false
+
+[functions.save-answer]
+verify_jwt = false
+
+[functions.submit-attempt]
+verify_jwt = false
+
+[functions.admin-api]
+verify_jwt = false
+
+[functions.track-visit]
+verify_jwt = false
+
+[functions.curriculum-sync]
+verify_jwt = false
+
+[functions.submit-student-result]
+verify_jwt = false

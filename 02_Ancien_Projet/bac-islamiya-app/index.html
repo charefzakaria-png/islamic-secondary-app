@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بكالوريا العلوم الإسلامية - تطبيق تيليغرام</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #f4f6f9);
+      --card: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #1e293b);
+      --hint: var(--tg-theme-hint-color, #64748b);
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #d97706;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --border: rgba(148, 163, 184, 0.25);
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 40px; line-height: 1.6; }
+
+    .container { max-width: 600px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* البطاقات والأزرار */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .header-banner {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .header-banner h1 { font-size: 1.25rem; font-weight: 800; margin-bottom: 4px; }
+    .header-banner p { font-size: 0.88rem; opacity: 0.9; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:active { transform: scale(0.98); background: var(--primary-dark); }
+    .btn-teacher { background: var(--accent); color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; padding: 7px 12px; font-size: 0.82rem; width: auto; display: inline-block; margin-top: 0; }
+
+    /* الحقول */
+    label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; margin-top: 10px; }
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    /* شريط المؤقت العلوي */
+    .timer-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 50;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .timer-box { font-weight: 800; font-size: 1.15rem; color: var(--primary); direction: ltr; }
+    .timer-warning { color: var(--accent); border-color: var(--accent); }
+    .timer-danger { color: var(--danger); border-color: var(--danger); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.6; } }
+
+    /* خيارات الأسئلة */
+    .unit-badge {
+      display: inline-block;
+      background: rgba(15, 118, 110, 0.12);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+    .q-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 12px; }
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: right;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: rgba(15, 118, 110, 0.14);
+      font-weight: 700;
+    }
+    .opt-letter {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .option-btn.selected .opt-letter { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* بطاقة النتيجة والتصحيح */
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+    .score-circle .num { font-size: 1.8rem; font-weight: 800; line-height: 1.1; }
+    .score-circle .total { font-size: 0.9rem; opacity: 0.9; }
+
+    .review-item { border-right: 4px solid var(--border); padding-right: 12px; margin-bottom: 14px; }
+    .review-item.correct { border-right-color: var(--success); }
+    .review-item.wrong { border-right-color: var(--danger); }
+    .explanation-box {
+      background: rgba(217, 119, 6, 0.1);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+
+    /* الترتيب ولوحة الأستاذ */
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .rank-row.me { background: rgba(15, 118, 110, 0.12); border-radius: 10px; font-weight: 700; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--bg); padding: 12px; border-radius: 12px; text-align: center; }
+    .stat-box .val { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+    .stat-box .lbl { font-size: 0.8rem; color: var(--hint); }
+
+    .loader { text-align: center; padding: 40px 10px; font-weight: 700; color: var(--primary); }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- رأس التطبيق -->
+  <div class="header-banner">
+    <h1>🕌 بكالوريا العلوم الإسلامية</h1>
+    <p>منصة الاختبارات التفاعلية والتقييم الآلي</p>
+  </div>
+
+  <!-- شاشة التحميل -->
+  <div id="loadingView" class="card loader">
+    ⏳ جاري الاتصال بقاعدة البيانات وتحميل الأسئلة...
+  </div>
+
+  <!-- 1. شاشة البداية والتسجيل -->
+  <div id="startView" class="hidden">
+    <div id="teacherEntryCard" class="card hidden" style="border: 2px solid var(--accent);">
+      <p style="font-weight:700; color:var(--accent);">👋 مرحباً بك أستاذنا الفاضل</p>
+      <p style="font-size:0.88rem; color:var(--hint);">تم التعرف على حسابك كأستاذ مشرف. يمكنك متابعة نتائج التلاميذ أو معاينة الاختبار.</p>
+      <button class="btn btn-teacher" onclick="openTeacherDashboard()">📊 فتح لوحة تحكم الأستاذ</button>
+    </div>
+
+    <div id="alreadyTakenCard" class="card hidden">
+      <h3 style="color:var(--primary); margin-bottom:8px;">✅ لقد أتممت هذا الاختبار مسبقاً</h3>
+      <p id="prevResultText" style="font-size:0.95rem; margin-bottom:10px;"></p>
+      <button class="btn btn-outline" onclick="showLeaderboardOnly()">🏆 عرض ترتيب التلاميذ</button>
+    </div>
+
+    <div id="registrationCard" class="card">
+      <h3 style="margin-bottom:6px;">بيانات المترشح</h3>
+      <label>الاسم واللقب الكامل:</label>
+      <input type="text" id="studentName" placeholder="أدخل اسمك ولقبك..." />
+
+      <label>الشعبة / القسم:</label>
+      <select id="studentClass">
+        <option value="علوم تجريبية">علوم تجريبية</option>
+        <option value="رياضيات">رياضيات</option>
+        <option value="تقني رياضي">تقني رياضي</option>
+        <option value="تسيير واقتصاد">تسيير واقتصاد</option>
+        <option value="آداب وفلسفة">آداب وفلسفة</option>
+        <option value="لغات أجنبية">لغات أجنبية</option>
+      </select>
+
+      <div style="margin-top:14px; font-size:0.88rem; color:var(--hint); background:var(--bg); padding:10px; border-radius:10px;">
+        📌 <strong>معلومات الاختبار:</strong><br/>
+        • عدد الأسئلة: <span id="infoQCount">0</span> سؤال<br/>
+        • المدة الزمنية: <span id="infoDuration">15</span> دقيقة<br/>
+        • التنقيط: يُحسب تلقائياً من <strong>20</strong> مع التفسير الفوري.
+      </div>
+
+      <button class="btn btn-primary" onclick="startQuiz()">🚀 ابدأ الاختبار الآن</button>
+      <button class="btn btn-outline" onclick="showLeaderboardOnly()">🏆 لوحة ترتيب التلاميذ</button>
+    </div>
+  </div>
+
+  <!-- 2. شاشة الاختبار والمؤقت -->
+  <div id="quizView" class="hidden">
+    <div id="timerBar" class="timer-bar">
+      <span>⏱️ الوقت المتبقي: <span id="timerDisplay" class="timer-box">15:00</span></span>
+      <span style="font-size:0.85rem; font-weight:700;">أجبت على: <span id="answeredCount">0</span>/<span id="totalQBadge">0</span></span>
+    </div>
+
+    <div id="questionsContainer"></div>
+
+    <button class="btn btn-primary" onclick="confirmAndSubmit()">📤 إنهاء الاختبار وعرض النتيجة</button>
+  </div>
+
+  <!-- 3. شاشة النتيجة، التصحيح والتفسير، والترتيب -->
+  <div id="resultView" class="hidden">
+    <div class="card" style="text-align:center;">
+      <h2 style="margin-bottom:10px;">نتيجتك النهائية</h2>
+      <div class="score-circle">
+        <span class="num" id="finalScore20">0</span>
+        <span class="total">من 20</span>
+      </div>
+      <p id="scoreAppreciation" style="font-weight:800; font-size:1.05rem; margin-bottom:6px;"></p>
+      <p id="scoreDetailsText" style="font-size:0.9rem; color:var(--hint);"></p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">🏆 ترتيب التلاميذ</h3>
+      <div id="leaderboardContainer"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">📝 التصحيح النموذجي والتفسير</h3>
+      <div id="correctionsContainer"></div>
+    </div>
+
+    <button class="btn btn-outline" onclick="location.reload()">🔄 العودة للرئيسية</button>
+  </div>
+
+  <!-- 4. لوحة تحكم الأستاذ -->
+  <div id="teacherView" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3>📊 إحصائيات التلاميذ</h3>
+        <button class="btn btn-outline" style="width:auto; padding:6px 12px; margin:0; font-size:0.85rem;" onclick="openTeacherDashboard()">🔄 تحديث</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="val" id="stTotal">0</div><div class="lbl">عدد المشاركين</div></div>
+        <div class="stat-box"><div class="val" id="stAvg">0</div><div class="lbl">المعدل العام / 20</div></div>
+        <div class="stat-box"><div class="val" id="stHigh">0</div><div class="lbl">أعلى علامة</div></div>
+        <div class="stat-box"><div class="val" id="stPass">0%</div><div class="lbl">نسبة النجاح (≥10)</div></div>
+      </div>
+
+      <input type="text" id="teacherSearch" placeholder="🔍 ابحث باسم التلميذ أو الشعبة..." oninput="filterTeacherStudents()" style="margin-bottom:10px;" />
+
+      <div id="teacherStudentsList"></div>
+
+      <button class="btn btn-danger" style="width:100%; margin-top:16px; padding:11px;" onclick="clearAllResultsTeacher()">🗑️ تصفير جميع النتائج (بدء دورة جديدة)</button>
+      <button class="btn btn-outline" onclick="backToHome()">⬅️ رجوع</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // =========================================================
+  // ضع هنا رابط Web App URL الذي نسخته من Google Apps Script
+  // =========================================================
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxpbAccTbhnFdFayMqzWSBMzuqqHDHcuLjOcnPAGszmDDUKG2_3wD2YpSoWPPB-6_aV/exec";
+
+  const tg = window.Telegram ? window.Telegram.WebApp : null;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+
+  let currentUser = { id: "guest_" + Math.floor(Math.random() * 100000), name: "" };
+  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+    const u = tg.initDataUnsafe.user;
+    currentUser.id = String(u.id);
+    currentUser.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
+  }
+
+  let appState = {
+    isTeacher: false,
+    durationMinutes: 15,
+    questions: [],
+    answers: {},
+    leaderboard: [],
+    timerInterval: null,
+    secondsLeft: 900,
+    startTime: null,
+    teacherStudents: []
+  };
+
+  // تحميل البيانات الأولية عند فتح التطبيق
+  window.addEventListener("DOMContentLoaded", async () => {
+    if (currentUser.name) {
+      document.getElementById("studentName").value = currentUser.name;
+    }
+
+    try {
+      const res = await fetch(`${WEB_APP_URL}?action=init&userId=${encodeURIComponent(currentUser.id)}`);
+      const data = await res.json();
+
+      if (data.status !== "ok") throw new Error(data.message || "خطأ في التحميل");
+
+      appState.isTeacher = data.isTeacher;
+      appState.durationMinutes = data.durationMinutes || 15;
+      appState.questions = data.questions || [];
+      appState.leaderboard = data.leaderboard || [];
+
+      document.getElementById("infoQCount").textContent = appState.questions.length;
+      document.getElementById("infoDuration").textContent = appState.durationMinutes;
+
+      if (appState.isTeacher) {
+        document.getElementById("teacherEntryCard").classList.remove("hidden");
+      }
+
+      if (data.previousResult && !appState.isTeacher) {
+        document.getElementById("registrationCard").classList.add("hidden");
+        document.getElementById("alreadyTakenCard").classList.remove("hidden");
+        document.getElementById("prevResultText").innerHTML =
+          `الاسم: <strong>${data.previousResult.fullName}</strong> (${data.previousResult.classGroup})<br/>` +
+          `علامتك المسجلة: <strong>${data.previousResult.score20} / 20</strong> (${data.previousResult.correctCount})`;
+      }
+
+      switchView("startView");
+    } catch (err) {
+      document.getElementById("loadingView").innerHTML =
+        `❌ تعذر الاتصال بقاعدة البيانات.<br/><small>${err.message}</small>`;
+    }
+  });
+
+  function switchView(viewId) {
+    ["loadingView", "startView", "quizView", "resultView", "teacherView"].forEach(id => {
+      document.getElementById(id).classList.add("hidden");
+    });
+    document.getElementById(viewId).classList.remove("hidden");
+    window.scrollTo(0, 0);
+  }
+
+  // بدء الاختبار والمؤقت
+  function startQuiz() {
+    const nameInput = document.getElementById("studentName").value.trim();
+    if (!nameInput) {
+      alert("يرجى إدخال الاسم واللقب قبل بدء الاختبار.");
+      return;
+    }
+    if (appState.questions.length === 0) {
+      alert("لا توجد أسئلة مضافة في جدول البيانات حالياً.");
+      return;
+    }
+
+    currentUser.name = nameInput;
+    appState.answers = {};
+    appState.secondsLeft = appState.durationMinutes * 60;
+    appState.startTime = Date.now();
+
+    document.getElementById("totalQBadge").textContent = appState.questions.length;
+    document.getElementById("answeredCount").textContent = "0";
+
+    renderQuestions();
+    switchView("quizView");
+    startTimer();
+  }
+
+  function renderQuestions() {
+    const container = document.getElementById("questionsContainer");
+    container.innerHTML = "";
+
+    appState.questions.forEach((q, idx) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        ${q.unit ? `<span class="unit-badge">${q.unit}</span>` : ""}
+        <div class="q-title">${idx + 1}. ${q.question}</div>
+        ${["A", "B", "C"].map(opt => `
+          <button type="button" class="option-btn" id="opt_${q.id}_${opt}" onclick="selectOption('${q.id}', '${opt}')">
+            <span class="opt-letter">${opt}</span>
+            <span>${q.options[opt]}</span>
+          </button>
+        `).join("")}
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function selectOption(qId, opt) {
+    appState.answers[String(qId)] = opt;
+    ["A", "B", "C"].forEach(letter => {
+      const btn = document.getElementById(`opt_${qId}_${letter}`);
+      if (btn) btn.classList.toggle("selected", letter === opt);
+    });
+    document.getElementById("answeredCount").textContent = Object.keys(appState.answers).length;
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+  }
+
+  function startTimer() {
+    updateTimerUI();
+    appState.timerInterval = setInterval(() => {
+      appState.secondsLeft--;
+      updateTimerUI();
+      if (appState.secondsLeft <= 0) {
+        clearInterval(appState.timerInterval);
+        alert("⏰ انتهى الوقت المخصص للاختبار! سيتم إرسال إجاباتك تلقائياً.");
+        submitQuiz();
+      }
+    }, 1000);
+  }
+
+  function updateTimerUI() {
+    const mins = Math.floor(Math.max(0, appState.secondsLeft) / 60);
+    const secs = Math.max(0, appState.secondsLeft) % 60;
+    document.getElementById("timerDisplay").textContent =
+      `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+    const bar = document.getElementById("timerBar");
+    bar.classList.remove("timer-warning", "timer-danger");
+    if (appState.secondsLeft <= 30) bar.classList.add("timer-danger");
+    else if (appState.secondsLeft <= 120) bar.classList.add("timer-warning");
+  }
+
+  function confirmAndSubmit() {
+    const unanswered = appState.questions.length - Object.keys(appState.answers).length;
+    if (unanswered > 0) {
+      const ok = confirm(`بقي لديك ${unanswered} سؤال لم تجب عنه. هل تريد التسليم الآن؟`);
+      if (!ok) return;
+    }
+    clearInterval(appState.timerInterval);
+    submitQuiz();
+  }
+
+  async function submitQuiz() {
+    switchView("loadingView");
+    document.getElementById("loadingView").textContent = "⏳ جاري تصحيح إجاباتك وحساب العلامة من 20...";
+
+    const durationSec = Math.round((Date.now() - appState.startTime) / 1000);
+    const classGroup = document.getElementById("studentClass").value;
+
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "submit_exam",
+          userId: currentUser.id,
+          fullName: currentUser.name,
+          classGroup: classGroup,
+          durationSec: durationSec,
+          answers: appState.answers
+        })
+      });
+      const result = await res.json();
+
+      if (result.status === "already_taken") {
+        alert(result.message);
+        location.reload();
+        return;
+      }
+
+      renderResults(result, durationSec);
+      switchView("resultView");
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    } catch (err) {
+      alert("حدث خطأ أثناء إرسال النتيجة: " + err.message);
+      switchView("quizView");
+    }
+  }
+
+  function renderResults(result, durationSec) {
+    const score = result.score20;
+    document.getElementById("finalScore20").textContent = score;
+
+    let note = "يحتاج إلى مراجعة إضافية 💪";
+    if (score >= 17) note = "ممتاز! مستوى مشرّف للبكالوريا 🌟";
+    else if (score >= 14) note = "جيد جداً! واصل التألق 👏";
+    else if (score >= 10) note = "مقبول، يمكنك تحقيق الأفضل 👍";
+
+    document.getElementById("scoreAppreciation").textContent = note;
+    document.getElementById("scoreDetailsText").textContent =
+      `الإجابات الصحيحة: ${result.correctCount} من ${result.totalQuestions} | ترتيبك: المركز ${result.rank} من ${result.totalParticipants} | الوقت: ${durationSec} ثانية`;
+
+    renderLeaderboard(result.leaderboard || []);
+    renderCorrections();
+  }
+
+  function renderLeaderboard(list) {
+    const box = document.getElementById("leaderboardContainer");
+    if (!list.length) {
+      box.innerHTML = "<p style='color:var(--hint);'>لا توجد نتائج مسجلة بعد.</p>";
+      return;
+    }
+    const medals = ["🥇", "🥈", "🥉"];
+    box.innerHTML = list.map((item, i) => {
+      const isMe = item.userId === currentUser.id;
+      const rankLabel = medals[i] || `#${i + 1}`;
+      return `
+        <div class="rank-row ${isMe ? "me" : ""}">
+          <div>
+            <strong>${rankLabel} ${item.fullName}</strong>
+            <div style="font-size:0.78rem; color:var(--hint);">${item.classGroup} • ${item.durationSec} ث</div>
+          </div>
+          <div style="font-weight:800; color:var(--primary);">${item.score20} / 20</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderCorrections() {
+    const box = document.getElementById("correctionsContainer");
+    box.innerHTML = appState.questions.map((q, idx) => {
+      const chosen = appState.answers[String(q.id)] || "لم يُجب";
+      const isCorrect = chosen === q.correct;
+      const chosenText = q.options[chosen] ? `${chosen} - ${q.options[chosen]}` : chosen;
+      const correctText = `${q.correct} - ${q.options[q.correct]}`;
+
+      return `
+        <div class="review-item ${isCorrect ? "correct" : "wrong"}">
+          <div style="font-weight:700; margin-bottom:4px;">${idx + 1}. ${q.question}</div>
+          <div style="font-size:0.88rem; color:${isCorrect ? "var(--success)" : "var(--danger)"};">
+            ${isCorrect ? "✅" : "❌"} إجابتك: <strong>${chosenText}</strong>
+          </div>
+          ${!isCorrect ? `<div style="font-size:0.88rem; color:var(--success);">✔️ الإجابة الصحيحة: <strong>${correctText}</strong></div>` : ""}
+          ${q.explanation ? `<div class="explanation-box">💡 <strong>التفسير:</strong> ${q.explanation}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function showLeaderboardOnly() {
+    document.getElementById("finalScore20").textContent = "-";
+    document.getElementById("scoreAppreciation").textContent = "لوحة الشرف والترتيب العام";
+    document.getElementById("scoreDetailsText").textContent = "الترتيب حسب العلامة من 20 ثم سرعة الإنجاز";
+    document.getElementById("correctionsContainer").innerHTML = "<p style='color:var(--hint);'>يظهر التصحيح التفصيلي بعد إتمام الاختبار.</p>";
+    renderLeaderboard(appState.leaderboard);
+    switchView("resultView");
+  }
+
+  // ==========================================
+  // دوال لوحة تحكم الأستاذ
+  // ==========================================
+  async function openTeacherDashboard() {
+    switchView("loadingView");
+    document.getElementById("loadingView").textContent = "📊 جاري تحميل إحصائيات ونتائج التلاميذ...";
+
+    try {
+      const res = await fetch(`${WEB_APP_URL}?action=teacher_dashboard&userId=${encodeURIComponent(currentUser.id)}`);
+      const data = await res.json();
+      if (data.status !== "ok") throw new Error(data.message);
+
+      document.getElementById("stTotal").textContent = data.stats.total;
+      document.getElementById("stAvg").textContent = data.stats.average;
+      document.getElementById("stHigh").textContent = data.stats.highest;
+      document.getElementById("stPass").textContent = data.stats.passRate + "%";
+
+      appState.teacherStudents = data.students || [];
+      renderTeacherStudents(appState.teacherStudents);
+      switchView("teacherView");
+    } catch (err) {
+      alert("خطأ: " + err.message);
+      switchView("startView");
+    }
+  }
+
+  function renderTeacherStudents(list) {
+    const box = document.getElementById("teacherStudentsList");
+    if (!list.length) {
+      box.innerHTML = "<p style='text-align:center; color:var(--hint); padding:15px;'>لا يوجد تلاميذ مسجلون بعد.</p>";
+      return;
+    }
+    box.innerHTML = list.map((s, idx) => `
+      <div class="rank-row">
+        <div>
+          <strong>${idx + 1}. ${s.fullName}</strong>
+          <div style="font-size:0.8rem; color:var(--hint);">${s.classGroup} | ${s.correctCount} | ${s.durationSec} ث</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <strong style="color:var(--primary);">${s.score20}/20</strong>
+          <button class="btn btn-danger" onclick="deleteAttemptTeacher('${s.userId}', '${s.fullName}')">حذف</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function filterTeacherStudents() {
+    const q = document.getElementById("teacherSearch").value.trim().toLowerCase();
+    const filtered = appState.teacherStudents.filter(s =>
+      s.fullName.toLowerCase().includes(q) || s.classGroup.toLowerCase().includes(q)
+    );
+    renderTeacherStudents(filtered);
+  }
+
+  async function deleteAttemptTeacher(targetUserId, fullName) {
+    if (!confirm(`هل تريد حذف محاولة التلميذ "${fullName}" للسماح له بإعادة الاختبار؟`)) return;
+    await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "delete_attempt", teacherId: currentUser.id, targetUserId })
+    });
+    openTeacherDashboard();
+  }
+
+  async function clearAllResultsTeacher() {
+    if (!confirm("⚠️ تحذير: سيتم مسح جميع نتائج التلاميذ من الجدول نهائياً. هل أنت متأكد؟")) return;
+    await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "clear_all_results", teacherId: currentUser.id })
+    });
+    openTeacherDashboard();
+  }
+
+  function backToHome() {
+    switchView("startView");
+  }
+</script>
+</body>
+</html>

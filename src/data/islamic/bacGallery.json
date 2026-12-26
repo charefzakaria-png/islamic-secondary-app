@@ -1,0 +1,887 @@
+{
+    "official":  [
+                     {
+                         "year":  2026,
+                         "label":  "دورة 2026",
+                         "s1":  [
+                                    "/assets/islamic/bac/bac_2026_s1_p1.webp"
+                                ],
+                         "s1Key":  [
+                                       "/assets/islamic/bac/bac_2026_s1_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2026_s1_key_p2.webp"
+                                   ],
+                         "s2":  [
+                                    "/assets/islamic/bac/bac_2026_s2_p1.webp"
+                                ],
+                         "s2Key":  [
+                                       "/assets/islamic/bac/bac_2026_s2_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2026_s2_key_p2.webp"
+                                   ]
+                     },
+                     {
+                         "year":  2025,
+                         "label":  "دورة 2025",
+                         "s1":  [
+                                    "/assets/islamic/bac/bac_2025_s1_p1.webp"
+                                ],
+                         "s1Key":  [
+                                       "/assets/islamic/bac/bac_2025_s1_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2025_s1_key_p2.webp"
+                                   ],
+                         "s2":  [
+                                    "/assets/islamic/bac/bac_2025_s2_p1.webp"
+                                ],
+                         "s2Key":  [
+                                       "/assets/islamic/bac/bac_2025_s2_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2025_s2_key_p2.webp"
+                                   ]
+                     },
+                     {
+                         "year":  2024,
+                         "label":  "دورة 2024",
+                         "s1":  [
+                                    "/assets/islamic/bac/bac_2024_s1_p1.webp"
+                                ],
+                         "s1Key":  [
+                                       "/assets/islamic/bac/bac_2024_s1_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2024_s1_key_p2.webp"
+                                   ],
+                         "s2":  [
+                                    "/assets/islamic/bac/bac_2024_s2_p1.webp"
+                                ],
+                         "s2Key":  [
+                                       "/assets/islamic/bac/bac_2024_s2_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2024_s2_key_p2.webp"
+                                   ]
+                     },
+                     {
+                         "year":  2023,
+                         "label":  "دورة 2023",
+                         "s1":  [
+                                    "/assets/islamic/bac/bac_2023_s1_p1.webp"
+                                ],
+                         "s1Key":  [
+                                       "/assets/islamic/bac/bac_2023_s1_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2023_s1_key_p2.webp",
+                                       "/assets/islamic/bac/bac_2023_s1_key_p3.webp"
+                                   ],
+                         "s2":  [
+                                    "/assets/islamic/bac/bac_2023_s2_p1.webp"
+                                ],
+                         "s2Key":  [
+                                       "/assets/islamic/bac/bac_2023_s2_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2023_s2_key_p2.webp",
+                                       "/assets/islamic/bac/bac_2023_s2_key_p3.webp"
+                                   ]
+                     },
+                     {
+                         "year":  2022,
+                         "label":  "دورة 2022",
+                         "s1":  [
+                                    "/assets/islamic/bac/bac_2022_s1_p1.webp"
+                                ],
+                         "s1Key":  [
+                                       "/assets/islamic/bac/bac_2022_s1_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2022_s1_key_p2.webp",
+                                       "/assets/islamic/bac/bac_2022_s1_key_p3.webp"
+                                   ],
+                         "s2":  [
+                                    "/assets/islamic/bac/bac_2022_s2_p1.webp"
+                                ],
+                         "s2Key":  [
+                                       "/assets/islamic/bac/bac_2022_s2_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2022_s2_key_p2.webp",
+                                       "/assets/islamic/bac/bac_2022_s2_key_p3.webp"
+                                   ]
+                     },
+                     {
+                         "year":  2021,
+                         "label":  "دورة 2021",
+                         "s1":  [
+                                    "/assets/islamic/bac/bac_2021_s1_p1.webp"
+                                ],
+                         "s1Key":  [
+                                       "/assets/islamic/bac/bac_2021_s1_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2021_s1_key_p2.webp",
+                                       "/assets/islamic/bac/bac_2021_s1_key_p3.webp",
+                                       "/assets/islamic/bac/bac_2021_s1_key_p4.webp"
+                                   ],
+                         "s2":  [
+                                    "/assets/islamic/bac/bac_2021_s2_p1.webp"
+                                ],
+                         "s2Key":  [
+                                       "/assets/islamic/bac/bac_2021_s2_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2021_s2_key_p2.webp"
+                                   ]
+                     },
+                     {
+                         "year":  2020,
+                         "label":  "دورة 2020",
+                         "s1":  [
+                                    "/assets/islamic/bac/bac_2020_s1_p1.webp"
+                                ],
+                         "s1Key":  [
+                                       "/assets/islamic/bac/bac_2020_s1_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2020_s1_key_p2.webp",
+                                       "/assets/islamic/bac/bac_2020_s1_key_p3.webp"
+                                   ],
+                         "s2":  [
+                                    "/assets/islamic/bac/bac_2020_s2_p1.webp"
+                                ],
+                         "s2Key":  [
+                                       "/assets/islamic/bac/bac_2020_s2_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2020_s2_key_p2.webp",
+                                       "/assets/islamic/bac/bac_2020_s2_key_p3.webp"
+                                   ]
+                     },
+                     {
+                         "year":  2019,
+                         "label":  "دورة 2019",
+                         "s1":  [
+                                    "/assets/islamic/bac/bac_2019_s1_p1.webp"
+                                ],
+                         "s1Key":  [
+                                       "/assets/islamic/bac/bac_2019_s1_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2019_s1_key_p2.webp",
+                                       "/assets/islamic/bac/bac_2019_s1_key_p3.webp"
+                                   ],
+                         "s2":  [
+                                    "/assets/islamic/bac/bac_2019_s2_p1.webp"
+                                ],
+                         "s2Key":  [
+                                       "/assets/islamic/bac/bac_2019_s2_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2019_s2_key_p2.webp",
+                                       "/assets/islamic/bac/bac_2019_s2_key_p3.webp"
+                                   ]
+                     },
+                     {
+                         "year":  2018,
+                         "label":  "دورة 2018",
+                         "s1":  [
+                                    "/assets/islamic/bac/bac_2018_s1_p1.webp"
+                                ],
+                         "s1Key":  [
+                                       "/assets/islamic/bac/bac_2018_s1_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2018_s1_key_p2.webp",
+                                       "/assets/islamic/bac/bac_2018_s1_key_p3.webp",
+                                       "/assets/islamic/bac/bac_2018_s1_key_p4.webp"
+                                   ],
+                         "s2":  [
+                                    "/assets/islamic/bac/bac_2018_s2_p1.webp"
+                                ],
+                         "s2Key":  [
+                                       "/assets/islamic/bac/bac_2018_s2_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2018_s2_key_p2.webp",
+                                       "/assets/islamic/bac/bac_2018_s2_key_p3.webp",
+                                       "/assets/islamic/bac/bac_2018_s2_key_p4.webp"
+                                   ]
+                     },
+                     {
+                         "year":  2017,
+                         "label":  "دورة 2017",
+                         "s1":  [
+                                    "/assets/islamic/bac/bac_2017_s1_p1.webp"
+                                ],
+                         "s1Key":  [
+                                       "/assets/islamic/bac/bac_2017_s1_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2017_s1_key_p2.webp"
+                                   ],
+                         "s2":  [
+                                    "/assets/islamic/bac/bac_2017_s2_p1.webp"
+                                ],
+                         "s2Key":  [
+                                       "/assets/islamic/bac/bac_2017_s2_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2017_s2_key_p2.webp"
+                                   ]
+                     },
+                     {
+                         "year":  2016,
+                         "label":  "دورة 2016",
+                         "s1":  [
+                                    "/assets/islamic/bac/bac_2016_s1_p1.webp"
+                                ],
+                         "s1Key":  [
+                                       "/assets/islamic/bac/bac_2016_s1_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2016_s1_key_p2.webp"
+                                   ],
+                         "s2":  [
+                                    "/assets/islamic/bac/bac_2016_s2_p1.webp"
+                                ],
+                         "s2Key":  [
+                                       "/assets/islamic/bac/bac_2016_s2_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2016_s2_key_p2.webp"
+                                   ]
+                     },
+                     {
+                         "year":  2015,
+                         "label":  "دورة 2015",
+                         "s1":  [
+                                    "/assets/islamic/bac/bac_2015_s1_p1.webp"
+                                ],
+                         "s1Key":  [
+                                       "/assets/islamic/bac/bac_2015_s1_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2015_s1_key_p2.webp"
+                                   ],
+                         "s2":  [
+                                    "/assets/islamic/bac/bac_2015_s2_p1.webp"
+                                ],
+                         "s2Key":  [
+                                       "/assets/islamic/bac/bac_2015_s2_key_p1.webp",
+                                       "/assets/islamic/bac/bac_2015_s2_key_p2.webp"
+                                   ]
+                     }
+                 ],
+    "mockExams":  [
+                      {
+                          "id":  1,
+                          "place":  "البليدة",
+                          "school":  "ثانويات المقاطعة 1",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_01_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_01_s2_p1.webp"
+                                 ],
+                          "key":  [
+                                      "/assets/islamic/mock/mock_01_key_p1.webp",
+                                      "/assets/islamic/mock/mock_01_key_p2.webp"
+                                  ]
+                      },
+                      {
+                          "id":  2,
+                          "place":  "سطيف",
+                          "school":  "ثانوية محمد بلعباس – الحامة",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_02_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_02_s2_p1.webp"
+                                 ],
+                          "key":  [
+                                      "/assets/islamic/mock/mock_02_key_p1.webp",
+                                      "/assets/islamic/mock/mock_02_key_p2.webp"
+                                  ]
+                      },
+                      {
+                          "id":  3,
+                          "place":  "جيجل",
+                          "school":  "ثانوية غراز الشريف أولاد يحيى – خدروش",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_03_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_03_s2_p1.webp"
+                                 ],
+                          "key":  [
+                                      "/assets/islamic/mock/mock_03_key_p1.webp",
+                                      "/assets/islamic/mock/mock_03_key_p2.webp",
+                                      "/assets/islamic/mock/mock_03_key_p3.webp",
+                                      "/assets/islamic/mock/mock_03_key_p4.webp"
+                                  ]
+                      },
+                      {
+                          "id":  4,
+                          "place":  "امتحان تجريبي",
+                          "school":  "ثانوية هواري بومدين – حمام السخنة",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_04_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_04_s2_p1.webp"
+                                 ],
+                          "key":  [
+                                      "/assets/islamic/mock/mock_04_key_p1.webp",
+                                      "/assets/islamic/mock/mock_04_key_p2.webp"
+                                  ]
+                      },
+                      {
+                          "id":  5,
+                          "place":  "سطيف",
+                          "school":  "ثانوية محمد الصديق بن يحيى – بلاعة",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_05_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_05_s2_p1.webp"
+                                 ],
+                          "key":  [
+                                      "/assets/islamic/mock/mock_05_key_p1.webp",
+                                      "/assets/islamic/mock/mock_05_key_p2.webp"
+                                  ]
+                      },
+                      {
+                          "id":  6,
+                          "place":  "المدية",
+                          "school":  "ثانويات ولاية المدية",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_06_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_06_s2_p1.webp"
+                                 ],
+                          "key":  [
+                                      "/assets/islamic/mock/mock_06_key_p1.webp",
+                                      "/assets/islamic/mock/mock_06_key_p2.webp"
+                                  ]
+                      },
+                      {
+                          "id":  7,
+                          "place":  "سطيف",
+                          "school":  "نموذج ولاية سطيف التجريبي",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_07_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_07_s2_p1.webp"
+                                 ],
+                          "key":  [
+                                      "/assets/islamic/mock/mock_07_key_p1.webp",
+                                      "/assets/islamic/mock/mock_07_key_p2.webp"
+                                  ]
+                      },
+                      {
+                          "id":  8,
+                          "place":  "البليدة",
+                          "school":  "ثانوية محمد زيدان – بوفاريك",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_08_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_08_s2_p1.webp"
+                                 ],
+                          "key":  [
+                                      "/assets/islamic/mock/mock_08_key_p1.webp",
+                                      "/assets/islamic/mock/mock_08_key_p2.webp"
+                                  ]
+                      },
+                      {
+                          "id":  9,
+                          "place":  "امتحان تجريبي",
+                          "school":  "ثانوية (الاسم غير مذكور في الوثيقة)",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_09_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_09_s2_p1.webp"
+                                 ],
+                          "key":  [
+                                      "/assets/islamic/mock/mock_09_key_p1.webp",
+                                      "/assets/islamic/mock/mock_09_key_p2.webp"
+                                  ]
+                      },
+                      {
+                          "id":  10,
+                          "place":  "عين الدفلى",
+                          "school":  "ثانوية الشهداء الإخوة فروج – بومدفع",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_10_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_10_s2_p1.webp"
+                                 ],
+                          "key":  [
+                                      "/assets/islamic/mock/mock_10_key_p1.webp",
+                                      "/assets/islamic/mock/mock_10_key_p2.webp",
+                                      "/assets/islamic/mock/mock_10_key_p3.webp"
+                                  ]
+                      },
+                      {
+                          "id":  11,
+                          "place":  "امتحان تجريبي",
+                          "school":  "ثانوية محمد الصديق بن يحيى",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_11_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_11_s2_p1.webp"
+                                 ],
+                          "key":  [
+                                      "/assets/islamic/mock/mock_11_key_p1.webp",
+                                      "/assets/islamic/mock/mock_11_key_p2.webp"
+                                  ]
+                      },
+                      {
+                          "id":  12,
+                          "place":  "الجزائر وسط",
+                          "school":  "مقاطعة الجزائر وسط 2",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_12_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_12_s2_p1.webp"
+                                 ],
+                          "key":  [
+                                      "/assets/islamic/mock/mock_12_key_p1.webp",
+                                      "/assets/islamic/mock/mock_12_key_p2.webp",
+                                      "/assets/islamic/mock/mock_12_key_p3.webp"
+                                  ]
+                      },
+                      {
+                          "id":  13,
+                          "place":  "المسيلة",
+                          "school":  "ثانويات ولاية المسيلة",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_13_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_13_s2_p1.webp"
+                                 ],
+                          "key":  [
+                                      "/assets/islamic/mock/mock_13_key_p1.webp",
+                                      "/assets/islamic/mock/mock_13_key_p2.webp",
+                                      "/assets/islamic/mock/mock_13_key_p3.webp",
+                                      "/assets/islamic/mock/mock_13_key_p4.webp"
+                                  ]
+                      },
+                      {
+                          "id":  14,
+                          "place":  "باتنة",
+                          "school":  "ثانوية الإخوة الشهداء العمراني",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_14_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_14_s2_p1.webp"
+                                 ],
+                          "key":  [
+
+                                  ]
+                      },
+                      {
+                          "id":  15,
+                          "place":  "امتحان تجريبي",
+                          "school":  "ثانوية الإخوة الشهداء عمران – نقرين",
+                          "s1":  [
+                                     "/assets/islamic/mock/mock_15_s1_p1.webp"
+                                 ],
+                          "s2":  [
+                                     "/assets/islamic/mock/mock_15_s2_p1.webp"
+                                 ],
+                          "key":  [
+
+                                  ]
+                      }
+                  ],
+    "mockSeries":  [
+                       {
+                           "id":  101,
+                           "place":  "الموضوع رقم 1",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_101_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_101_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  102,
+                           "place":  "الموضوع رقم 2",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_102_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_102_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  103,
+                           "place":  "الموضوع رقم 3",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_103_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_103_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  104,
+                           "place":  "الموضوع رقم 4",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_104_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_104_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  105,
+                           "place":  "الموضوع رقم 5",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_105_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_105_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  106,
+                           "place":  "الموضوع رقم 6",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_106_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_106_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  107,
+                           "place":  "الموضوع رقم 7",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_107_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_107_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  108,
+                           "place":  "الموضوع رقم 8",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_108_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_108_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  109,
+                           "place":  "الموضوع رقم 9",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_109_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_109_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  110,
+                           "place":  "الموضوع رقم 10",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_110_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_110_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  111,
+                           "place":  "الموضوع رقم 11",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_111_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_111_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  112,
+                           "place":  "الموضوع رقم 12",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_112_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_112_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  113,
+                           "place":  "الموضوع رقم 13",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_113_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_113_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  114,
+                           "place":  "الموضوع رقم 14",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_114_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_114_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  115,
+                           "place":  "الموضوع رقم 15",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_115_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_115_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  116,
+                           "place":  "الموضوع رقم 16",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_116_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_116_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  117,
+                           "place":  "الموضوع رقم 17",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_117_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_117_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  118,
+                           "place":  "الموضوع رقم 18",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_118_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_118_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  119,
+                           "place":  "الموضوع رقم 19",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_119_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_119_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  120,
+                           "place":  "الموضوع رقم 20",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_120_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_120_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  121,
+                           "place":  "الموضوع رقم 21",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_121_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_121_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  122,
+                           "place":  "الموضوع رقم 22",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_122_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_122_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  123,
+                           "place":  "الموضوع رقم 23",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_123_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_123_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  124,
+                           "place":  "الموضوع رقم 24",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_124_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_124_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  125,
+                           "place":  "الموضوع رقم 25",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_125_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_125_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  126,
+                           "place":  "الموضوع رقم 26",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_126_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_126_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  127,
+                           "place":  "الموضوع رقم 27",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_127_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_127_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  128,
+                           "place":  "الموضوع رقم 28",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_128_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_128_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  129,
+                           "place":  "الموضوع رقم 29",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_129_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_129_key_p1.webp"
+                                   ]
+                       },
+                       {
+                           "id":  130,
+                           "place":  "الموضوع رقم 30",
+                           "school":  "ولاية البليدة • موضوع مقترح مع التصحيح النموذجي",
+                           "s1":  [
+                                      "/assets/islamic/mock/mock_130_s1_p1.webp"
+                                  ],
+                           "s2":  [
+
+                                  ],
+                           "key":  [
+                                       "/assets/islamic/mock/mock_130_key_p1.webp"
+                                   ]
+                       }
+                   ]
+}

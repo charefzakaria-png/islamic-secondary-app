@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Royal Midnight Navy Radial Backdrop -->
+    <radialGradient id="bgGrad" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#172540"/>
+      <stop offset="55%" stop-color="#0E172A"/>
+      <stop offset="100%" stop-color="#070C17"/>
+    </radialGradient>
+
+    <!-- Soft Golden Aura Behind Star -->
+    <radialGradient id="goldAura" cx="50%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#10B981" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0B1120" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Luxury Gold Metallic Gradient -->
+    <linearGradient id="goldMetal" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFF2B2"/>
+      <stop offset="28%" stop-color="#E5C158"/>
+      <stop offset="65%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#9A7209"/>
+    </linearGradient>
+
+    <!-- Subtle Gold Fill for Star Body -->
+    <linearGradient id="starBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#13293D"/>
+      <stop offset="50%" stop-color="#0B2230"/>
+      <stop offset="100%" stop-color="#071923"/>
+    </linearGradient>
+
+    <!-- Emerald Sanctuary Inner Core -->
+    <radialGradient id="emeraldCore" cx="50%" cy="45%" r="52%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.42"/>
+      <stop offset="60%" stop-color="#065F46" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#042F2E" stop-opacity="0.96"/>
+    </radialGradient>
+
+    <!-- Open Book Left & Right Ivory Pages -->
+    <linearGradient id="pageLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="70%" stop-color="#F7F0DC"/>
+      <stop offset="100%" stop-color="#E5D5B0"/>
+    </linearGradient>
+    <linearGradient id="pageRight" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="70%" stop-color="#F5ECDA"/>
+      <stop offset="100%" stop-color="#DECBA0"/>
+    </linearGradient>
+
+    <!-- Emerald Cover & Ribbon -->
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="50%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+
+    <!-- Rays Rising From Book -->
+    <linearGradient id="rayGrad" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#D4AF37" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Soft Shadow Filter -->
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+    <filter id="subtleGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- 1. Full-bleed Royal Midnight Background -->
+  <rect width="1024" height="1024" fill="url(#bgGrad)"/>
+
+  <!-- 2. Delicate Islamic Background Rosette Lines (Very Subtle) -->
+  <g opacity="0.09" stroke="#D4AF37" stroke-width="2" fill="none">
+    <circle cx="512" cy="512" r="452"/>
+    <circle cx="512" cy="512" r="416" stroke-dasharray="10 14"/>
+    <rect x="192" y="192" width="640" height="640" rx="20"/>
+    <rect x="192" y="192" width="640" height="640" rx="20" transform="rotate(45 512 512)"/>
+  </g>
+
+  <!-- 3. Warm Radial Glow -->
+  <circle cx="512" cy="512" r="420" fill="url(#goldAura)"/>
+
+  <!-- 4. Rub el Hizb (8-Pointed Geometric Islamic Star) Centered Inside Adaptive Safe Zone -->
+  <g filter="url(#softShadow)">
+    <!-- Square 1 (Axis-aligned) -->
+    <rect x="242" y="242" width="540" height="540" rx="34"
+          fill="url(#starBody)" stroke="url(#goldMetal)" stroke-width="14"/>
+    <!-- Square 2 (Rotated 45 deg) -->
+    <rect x="242" y="242" width="540" height="540" rx="34"
+          transform="rotate(45 512 512)"
+          fill="url(#starBody)" stroke="url(#goldMetal)" stroke-width="14"/>
+    <!-- Inner Filigree Double Octagram -->
+    <rect x="272" y="272" width="480" height="480" rx="24"
+          fill="none" stroke="url(#goldMetal)" stroke-width="4" opacity="0.72"/>
+    <rect x="272" y="272" width="480" height="480" rx="24"
+          transform="rotate(45 512 512)"
+          fill="none" stroke="url(#goldMetal)" stroke-width="4" opacity="0.72"/>
+  </g>
+
+  <!-- 5. Emerald Medallion Core -->
+  <circle cx="512" cy="512" r="244" fill="url(#emeraldCore)" stroke="url(#goldMetal)" stroke-width="8"/>
+  <circle cx="512" cy="512" r="224" fill="none" stroke="#34D399" stroke-width="2.5" opacity="0.55" stroke-dasharray="6 8"/>
+
+  <!-- 6. Gentle Golden Knowledge Rays Above Book -->
+  <g filter="url(#subtleGlow)" opacity="0.9">
+    <path d="M512 436 L496 322 L528 322 Z" fill="url(#rayGrad)"/>
+    <path d="M512 440 L432 344 L456 334 Z" fill="url(#rayGrad)" opacity="0.72"/>
+    <path d="M512 440 L592 344 L568 334 Z" fill="url(#rayGrad)" opacity="0.72"/>
+    <!-- Delicate Crescent & Star Crown Accent -->
+    <path d="M530 344 A28 28 0 1 1 498 312 A21 21 0 1 0 530 344 Z" fill="url(#goldMetal)"/>
+    <polygon points="526,316 530,326 540,328 532,334 534,344 526,338 518,344 520,334 512,328 522,326"
+             fill="#FFF2B2" transform="translate(8 -10) scale(0.75)"/>
+  </g>
+
+  <!-- 7. Stylized Open Islamic Book (كتاب مفتوح) -->
+  <g transform="translate(0 18)">
+    <!-- Book Lower Emerald Cover -->
+    <path d="M332 586 C394 568 458 574 512 606 C566 574 630 568 692 586 L706 608 C638 594 568 602 512 634 C456 602 386 594 318 608 Z"
+          fill="url(#emeraldGrad)" stroke="url(#goldMetal)" stroke-width="4" stroke-linejoin="round"/>
+
+    <!-- Under-Page Shadow Layer -->
+    <path d="M342 574 C402 554 462 562 512 594 C562 562 622 554 682 574 L688 588 C628 572 564 580 512 612 C460 580 396 572 336 588 Z"
+          fill="#D9C598"/>
+
+    <!-- Left Page -->
+    <path d="M352 446 C408 430 468 440 512 478 L512 598 C464 564 404 556 344 574 Z"
+          fill="url(#pageLeft)" stroke="url(#goldMetal)" stroke-width="5" stroke-linejoin="round"/>
+
+    <!-- Right Page -->
+    <path d="M672 446 C616 430 556 440 512 478 L512 598 C560 564 620 556 680 574 Z"
+          fill="url(#pageRight)" stroke="url(#goldMetal)" stroke-width="5" stroke-linejoin="round"/>
+
+    <!-- Central Spine Crease -->
+    <line x1="512" y1="478" x2="512" y2="604" stroke="#B8860B" stroke-width="4"/>
+
+    <!-- Elegant Illuminated Page Lines (Stylized Arabic Script Lines) -->
+    <g stroke="#0F766E" stroke-width="5" stroke-linecap="round" opacity="0.58">
+      <path d="M382 480 Q432 470 482 490" fill="none"/>
+      <path d="M378 506 Q430 496 482 516" fill="none"/>
+      <path d="M374 532 Q428 522 482 542" fill="none"/>
+      <path d="M642 480 Q592 470 542 490" fill="none"/>
+      <path d="M646 506 Q594 496 542 516" fill="none"/>
+      <path d="M650 532 Q596 522 542 542" fill="none"/>
+    </g>
+
+    <!-- Emerald & Gold Bookmark Ribbon -->
+    <path d="M500 594 L524 594 L524 662 L512 646 L500 662 Z"
+          fill="url(#emeraldGrad)" stroke="url(#goldMetal)" stroke-width="3.5" stroke-linejoin="round"/>
+
+    <!-- Ornamental Golden Stand (Rehal / Rahle Base) -->
+    <path d="M440 656 L512 622 L584 656" fill="none" stroke="url(#goldMetal)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- 8. Eight Golden Corner Pearls Around Star Vertices -->
+  <g fill="#FFF2B2" stroke="#B8860B" stroke-width="2">
+    <circle cx="512" cy="140" r="10"/>
+    <circle cx="512" cy="884" r="10"/>
+    <circle cx="140" cy="512" r="10"/>
+    <circle cx="884" cy="512" r="10"/>
+    <circle cx="249" cy="249" r="9"/>
+    <circle cx="775" cy="249" r="9"/>
+    <circle cx="249" cy="775" r="9"/>
+    <circle cx="775" cy="775" r="9"/>
+  </g>
+</svg>

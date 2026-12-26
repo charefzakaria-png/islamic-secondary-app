@@ -1,0 +1,46 @@
+# خطة إعادة البناء والتطوير — Bac Sciences Islamiques 2027
+
+## 1. المعمارية التقنية المعتمدة (Tech Stack)
+- **الواجهة الأمامية:** `React 18` + `TypeScript` + `Vite` + `Tailwind CSS` (تصميم Mobile-First متجاوب مع Telegram WebApp SDK).
+- **الهوية البصرية (Premium Islamic Glassmorphism):**
+  - **الألوان:** الأخضر الزمردي العميق (`#064E3B`)، الأخضر الإسلامي الهادئ (`#047857`)، الذهبي المعدني (`#D4AF37`)، الأبيض العاجي (`#FAF8F5`)، الكحلي الداكن (`#0B192C`).
+  - **الخطوط:** `Tajawal` للعناوين، `IBM Plex Sans Arabic` للنصوص والخيارات، و`Amiri` للآيات القرآنية والأحاديث النبوية والشهادات.
+- **قاعدة البيانات والخلفية:** `Supabase` (PostgreSQL + Row Level Security + Edge Functions للتحقق من `Telegram initData` والتصحيح الآلي والمؤقت الخادمي).
+- **الاستضافة:** `Vercel` مع حماية جميع المفاتيح السرية داخل Environment Variables.
+
+## 2. هيكلية المجلدات الجديدة
+```text
+bac-sciences-islamiques-2027/
+├── backup/                        # نسخة احتياطية من الملفات القديمة (index.html, Code.gs)
+├── docs/
+│   ├── PROJECT_AUDIT.md           # تقرير التدقيق
+│   ├── IMPLEMENTATION_PLAN.md     # خطة التنفيذ
+│   ├── educational-sources.md     # توثيق المراجع والدروس المستخرجة
+│   ├── database-schema.md         # توثيق الجداول والعلاقات وRLS
+│   ├── design-system.md           # نظام الألوان والخطوط والزخارف الإسلامية
+│   ├── USER_GUIDE.md              # دليل التلميذ والأستاذ
+│   └── DEPLOYMENT_GUIDE.md        # دليل النشر وربط Telegram وSupabase وVercel
+├── public/
+│   ├── patterns/                  # زخارف هندسية إسلامية SVG خفيفة
+│   └── logos/                     # شعار المنصة وثانوية الشهيد محمد الطاهر قدوري
+├── src/
+│   ├── app/                       # التوجيه (Router) وحالة الجلسة (Auth/Telegram Context)
+│   ├── components/                # مكونات زجاجية قابلة لإعادة الاستخدام (GlassCard, IslamicArch, Timer...)
+│   ├── layouts/                   # تخطيط التلميذ (مع شريط سفلي) وتخطيط لوحة الأستاذ
+│   ├── features/
+│   │   ├── authentication/        # التحقق من Telegram initData وفصل صلاحيات الأستاذ
+│   │   ├── students/              # تسجيل التلميذ وإحصائياته وتطور مستواه
+│   │   ├── exams/                 # محرك الاختبار، المؤقت الخادمي، الحفظ التلقائي، الاختبار المخصص
+│   │   ├── questions/             # عرض الأسئلة، التفسير التربوي، تحليل نقاط القوة والضعف
+│   │   ├── results/               # حساب العلامة من 20، التصحيح التفصيلي، اقتراح الاختبار التالي
+│   │   ├── leaderboard/           # ترتيب المتفوقين (أفضل علامة لكل تلميذ دون تكرار)
+│   │   ├── certificates/          # توليد شهادة A4 فاخرة بصيغة PDF وPNG
+│   │   └── admin/                 # لوحة تحكم الأستاذ (إدارة المجموعات، الأسئلة، النتائج، التصدير)
+│   ├── pages/                     # الشاشات الـ 14 المطلوبة بالكامل
+│   ├── services/                  # طبقة الاتصال الآمن مع Supabase وEdge Functions
+│   ├── types/                     # تعريفات TypeScript الصارمة
+│   └── styles/                    # متغيرات CSS والزخارف الإسلامية
+└── supabase/
+    ├── migrations/                # ملفات SQL لإنشاء الجداول والعلاقات وسياسات RLS
+    ├── functions/                 # دوال الخادم (verify-telegram, start-attempt, submit-attempt)
+    └── seed/                      # ملفات إدراج الأسئلة المعتمدة (G01..G13)

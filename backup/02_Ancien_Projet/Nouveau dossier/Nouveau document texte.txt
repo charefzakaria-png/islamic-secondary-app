@@ -1,0 +1,863 @@
+// ============================================================================
+// منصة الأستاذ شارف زكرياء - العلوم الإسلامية (بكالوريا 2027)
+// ثانوية الشهيد محمد الطاهر قدوري - عين التوتة - ولاية باتنة - الجزائر
+// ============================================================================
+
+const TEACHER_ID = "ضع_معرفك_الرقمي_هنا"; // معرف الأستاذ على تيليغرام
+const MIN_QUESTIONS_TO_PUBLISH = 20;
+
+// ============================================================================
+// 1. طلبات القراءة (GET)
+// ============================================================================
+function doGet(e) {
+  try {
+    const action = String(e.parameter.action || "bootstrap").trim();
+    const userId = String(e.parameter.userId || "").trim();
+
+    if (action === "bootstrap") {
+      return jsonOut(getBootstrapData(userId));
+    }
+    if (action === "admin_data") {
+      if (!isTeacherUser(userId)) return jsonOut({ status: "error", message: "صلاحية مرفوضة" });
+      return jsonOut(getAdminData());
+    }
+    return jsonOut({ status: "error", message: "طلب غير معروف" });
+  } catch (err) {
+    return jsonOut({ status: "error", message: err.toString() });
+  }
+}
+
+// ============================================================================
+// 2. طلبات الكتابة والاختبارات والتصحيح (POST)
+// ============================================================================
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const action = String(payload.action || "").trim();
+    const userId = String(payload.userId || "").trim();
+
+    if (action === "save_profile") {
+      return jsonOut(saveStudentProfile(payload));
+    }
+    if (action === "start_exam") {
+      return jsonOut(startExamSession(userId, String(payload.groupId || "").trim()));
+    }
+    if (action === "start_custom_exam") {
+      return jsonOut(startCustomExamSession(userId, payload.lessons || [], Number(payload.questionCount || 20)));
+    }
+    if (action === "submit_exam") {
+      return jsonOut(gradeAndSubmitExam(payload));
+    }
+
+    if (action.startsWith("admin_")) {
+      if (!isTeacherUser(userId)) {
+        return jsonOut({ status: "error", message: "غير مصرح لك بتنفيذ عمليات إدارية" });
+      }
+      if (action === "admin_save_group") return jsonOut(adminSaveGroup(payload.group));
+      if (action === "admin_toggle_group") return jsonOut(adminToggleGroup(payload.groupId, payload.field, payload.value));
+      if (action === "admin_save_question") return jsonOut(adminSaveQuestion(payload.question));
+      if (action === "admin_delete_question") return jsonOut(adminDeleteQuestion(payload.questionId));
+      if (action === "admin_reissue_cert") return jsonOut(adminReissueCert(payload.certId));
+    }
+
+    return jsonOut({ status: "error", message: "إجراء غير مدعوم" });
+  } catch (err) {
+    return jsonOut({ status: "error", message: err.toString() });
+  }
+}
+
+function isTeacherUser(userId) {
+  return userId !== "" && userId === String(TEACHER_ID).trim();
+}
+
+// ============================================================================
+// 3. تحميل بيانات الواجهة الرئيسية والدروس المتاحة للاختبار المخصص
+// ============================================================================
+function getBootstrapData(userId) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const gSheet = ss.getSheetByName("Groups");
+  const qSheet = ss.getSheetByName("Questions");
+  const rSheet = ss.getSheetByName("Results");
+  const sSheet = ss.getSheetByName("Students");
+
+  const isTeacher = isTeacherUser(userId);
+
+  let studentProfile = null;
+  if (sSheet && userId !== "") {
+    const sRows = sSheet.getDataRange().getValues();
+    for (let i = 1; i < sRows.length; i++) {
+      if (String(sRows[i][0]).trim() === userId) {
+        studentProfile = {
+          telegramId: userId,
+          fullName: String(sRows[i][1]),
+          classGroup: String(sRows[i][2]),
+          school: String(sRows[i][3] || "ثانوية الشهيد محمد الطاهر قدوري")
+        };
+        break;
+      }
+    }
+  }
+
+  // خريطة المجموعات المنشورة لمعرفة الدروس الجاهزة للتلاميذ
+  const gRows = gSheet ? gSheet.getDataRange().getValues() : [];
+  const publishedGroupIds = {};
+  for (let i = 1; i < gRows.length; i++) {
+    const gid = String(gRows[i][0] || "").trim();
+    const isPub = String(gRows[i][6]).toUpperCase() === "TRUE";
+    if (gid && (isPub || isTeacher)) {
+      publishedGroupIds[gid] = true;
+    }
+  }
+
+  // حساب الأسئلة والدروس المتاحة للاختبار المخصص
+  const qRows = qSheet ? qSheet.getDataRange().getValues() : [];
+  const qCountMap = {};
+  const lessonMap = {};
+  for (let i = 1; i < qRows.length; i++) {
+    const gid = String(qRows[i][1] || "").trim();
+    const lessonName = String(qRows[i][2] || "").trim();
+    const hasQ = String(qRows[i][3] || "").trim() !== "";
+    const hasExp = String(qRows[i][9] || "").trim() !== "";
+    if (gid && hasQ && hasExp) {
+      qCountMap[gid] = (qCountMap[gid] || 0) + 1;
+      if (lessonName && publishedGroupIds[gid]) {
+        lessonMap[lessonName] = (lessonMap[lessonName] || 0) + 1;
+      }
+    }
+  }
+
+  const availableLessons = Object.keys(lessonMap).map(name => ({
+    lesson: name,
+    count: lessonMap[name]
+  }));
+
+  // نتائج التلميذ
+  const rRows = rSheet ? rSheet.getDataRange().getValues() : [];
+  const myAttempts = [];
+  const bestByGroup = {};
+  for (let i = 1; i < rRows.length; i++) {
+    if (String(rRows[i][1]).trim() === userId) {
+      const gid = String(rRows[i][4]).trim();
+      const sc = Number(rRows[i][6] || 0);
+      myAttempts.push({
+        certId: String(rRows[i][0]),
+        dateStr: Utilities.formatDate(new Date(rRows[i][2]), "GMT+1", "yyyy-MM-dd"),
+        groupId: gid,
+        groupTitle: String(rRows[i][5]),
+        score20: sc,
+        percent: Math.round((sc / 20) * 100),
+        correctCount: String(rRows[i][7]),
+        durationSec: Number(rRows[i][8] || 0)
+      });
+      if (gid !== "CUSTOM" && (bestByGroup[gid] === undefined || sc > bestByGroup[gid])) {
+        bestByGroup[gid] = sc;
+      }
+    }
+  }
+
+  // المجموعات
+  const groups = [];
+  for (let i = 1; i < gRows.length; i++) {
+    const gid = String(gRows[i][0] || "").trim();
+    if (!gid) continue;
+    const isPublished = String(gRows[i][6]).toUpperCase() === "TRUE";
+    const isOpen = String(gRows[i][7]).toUpperCase() === "TRUE";
+    const qCount = qCountMap[gid] || 0;
+
+    if (!isTeacher && (!isPublished || qCount < MIN_QUESTIONS_TO_PUBLISH)) continue;
+
+    groups.push({
+      groupId: gid,
+      title: String(gRows[i][1]),
+      subtitle: String(gRows[i][2]),
+      description: String(gRows[i][3]),
+      difficulty: String(gRows[i][4]),
+      durationMin: Number(gRows[i][5] || 20),
+      isPublished: isPublished,
+      isOpen: isOpen,
+      questionCount: qCount,
+      userBestScore: bestByGroup[gid] !== undefined ? bestByGroup[gid] : null
+    });
+  }
+
+  const leaderboard = computeDeduplicatedLeaderboard(rRows);
+  let myRank = "-";
+  for (let i = 0; i < leaderboard.length; i++) {
+    if (leaderboard[i].rawId === userId) {
+      myRank = i + 1;
+      break;
+    }
+  }
+
+  const allScores = myAttempts.map(a => a.score20);
+  const avgScore = allScores.length ? Math.round((allScores.reduce((a, b) => a + b, 0) / allScores.length) * 100) / 100 : 0;
+  const avgPercent = Math.round((avgScore / 20) * 100);
+
+  return {
+    status: "ok",
+    isTeacher: isTeacher,
+    studentProfile: studentProfile,
+    groups: groups,
+    availableLessons: availableLessons,
+    studentStats: {
+      availableGroupsCount: groups.length,
+      completedExams: myAttempts.length,
+      averageScore: avgScore,
+      averagePercent: avgPercent,
+      rank: myRank,
+      recentResults: myAttempts.slice().reverse(),
+      certificates: myAttempts.slice().reverse()
+    },
+    leaderboard: leaderboard.map(item => ({
+      maskedId: item.maskedId,
+      displayName: item.displayName,
+      completedCount: item.completedCount,
+      averageScore: item.averageScore,
+      totalPoints: item.totalPoints
+    }))
+  };
+}
+
+// ============================================================================
+// 4. حفظ بيانات التلميذ
+// ============================================================================
+function saveStudentProfile(payload) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sSheet = ss.getSheetByName("Students");
+  const userId = String(payload.userId || "").trim();
+  const fullName = String(payload.fullName || "").trim();
+  const classGroup = String(payload.classGroup || "").trim();
+  const school = String(payload.school || "ثانوية الشهيد محمد الطاهر قدوري").trim();
+
+  if (!userId || !fullName) return { status: "error", message: "الاسم الكامل مطلوب" };
+
+  const rows = sSheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim() === userId) {
+      sSheet.getRange(i + 1, 2, 1, 4).setValues([[fullName, classGroup, school, new Date()]]);
+      return { status: "ok", profile: { telegramId: userId, fullName, classGroup, school } };
+    }
+  }
+
+  sSheet.appendRow([userId, fullName, classGroup, school, new Date()]);
+  return { status: "ok", profile: { telegramId: userId, fullName, classGroup, school } };
+}
+
+// ============================================================================
+// 5. بدء اختبار مجموعة قياسية
+// ============================================================================
+function startExamSession(userId, groupId) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const gSheet = ss.getSheetByName("Groups");
+  const qSheet = ss.getSheetByName("Questions");
+
+  const gRows = gSheet.getDataRange().getValues();
+  let groupInfo = null;
+  for (let i = 1; i < gRows.length; i++) {
+    if (String(gRows[i][0]).trim() === groupId) {
+      groupInfo = {
+        groupId: groupId,
+        title: String(gRows[i][1]),
+        subtitle: String(gRows[i][2]),
+        difficulty: String(gRows[i][4]),
+        durationMin: Number(gRows[i][5] || 20),
+        isPublished: String(gRows[i][6]).toUpperCase() === "TRUE",
+        isOpen: String(gRows[i][7]).toUpperCase() === "TRUE"
+      };
+      break;
+    }
+  }
+
+  if (!groupInfo) return { status: "error", message: "المجموعة غير موجودة" };
+  if (!groupInfo.isOpen && !isTeacherUser(userId)) {
+    return { status: "error", message: "هذا الاختبار مغلق حالياً من طرف الأستاذ" };
+  }
+
+  const qRows = qSheet.getDataRange().getValues();
+  const safeQuestions = [];
+  for (let i = 1; i < qRows.length; i++) {
+    if (String(qRows[i][1]).trim() === groupId && String(qRows[i][3]).trim() !== "") {
+      safeQuestions.push({
+        id: String(qRows[i][0]),
+        lesson: String(qRows[i][2]),
+        question: String(qRows[i][3]),
+        options: {
+          A: String(qRows[i][4]),
+          B: String(qRows[i][5]),
+          C: String(qRows[i][6]),
+          D: String(qRows[i][7])
+        },
+        difficulty: String(qRows[i][10] || "متوسط")
+      });
+    }
+  }
+
+  if (safeQuestions.length < MIN_QUESTIONS_TO_PUBLISH && !isTeacherUser(userId)) {
+    return { status: "error", message: "الاختبار قيد المراجعة ولم يكتمل نصاب الأسئلة بعد" };
+  }
+
+  const startEpoch = Date.now();
+  const signature = Utilities.base64EncodeWebSafe(userId + "|" + groupId + "|" + startEpoch);
+
+  return {
+    status: "ok",
+    group: groupInfo,
+    questions: safeQuestions,
+    sessionToken: signature,
+    serverStartTime: startEpoch
+  };
+}
+
+// ============================================================================
+// 5ب. بدء اختبار مخصص (انتقاء 20 سؤالاً عشوائياً من الدروس التي حددها التلميذ)
+// ============================================================================
+function startCustomExamSession(userId, selectedLessons, requestedCount) {
+  if (!selectedLessons || selectedLessons.length === 0) {
+    return { status: "error", message: "يرجى تحديد درس واحد على الأقل لبدء الاختبار المخصص." };
+  }
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const gSheet = ss.getSheetByName("Groups");
+  const qSheet = ss.getSheetByName("Questions");
+  const isTeacher = isTeacherUser(userId);
+
+  const gRows = gSheet.getDataRange().getValues();
+  const allowedGroups = {};
+  for (let i = 1; i < gRows.length; i++) {
+    const gid = String(gRows[i][0] || "").trim();
+    const isPub = String(gRows[i][6]).toUpperCase() === "TRUE";
+    if (gid && (isPub || isTeacher)) {
+      allowedGroups[gid] = true;
+    }
+  }
+
+  const lessonSet = {};
+  selectedLessons.forEach(l => { lessonSet[String(l).trim()] = true; });
+
+  const qRows = qSheet.getDataRange().getValues();
+  const pool = [];
+  for (let i = 1; i < qRows.length; i++) {
+    const gid = String(qRows[i][1] || "").trim();
+    const lesson = String(qRows[i][2] || "").trim();
+    const qText = String(qRows[i][3] || "").trim();
+    if (allowedGroups[gid] && lessonSet[lesson] && qText !== "") {
+      pool.push({
+        id: String(qRows[i][0]),
+        lesson: lesson,
+        question: qText,
+        options: {
+          A: String(qRows[i][4]),
+          B: String(qRows[i][5]),
+          C: String(qRows[i][6]),
+          D: String(qRows[i][7])
+        },
+        difficulty: String(qRows[i][10] || "متوسط")
+      });
+    }
+  }
+
+  if (pool.length === 0) {
+    return { status: "error", message: "لا توجد أسئلة متاحة حالياً للدروس المحددة." };
+  }
+
+  // خلط عشوائي (Fisher-Yates Shuffle) واختيار 20 سؤالاً
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const temp = pool[i];
+    pool[i] = pool[j];
+    pool[j] = temp;
+  }
+
+  const finalQuestions = pool.slice(0, Math.min(requestedCount || 20, pool.length));
+  const startEpoch = Date.now();
+  const signature = Utilities.base64EncodeWebSafe(userId + "|CUSTOM|" + startEpoch);
+
+  return {
+    status: "ok",
+    group: {
+      groupId: "CUSTOM",
+      title: "اختبار مخصص (" + selectedLessons.length + " " + (selectedLessons.length === 1 ? "درس" : "دروس") + ")",
+      subtitle: selectedLessons.join(" • "),
+      difficulty: "مخصص",
+      durationMin: 20
+    },
+    questions: finalQuestions,
+    sessionToken: signature,
+    serverStartTime: startEpoch
+  };
+}
+
+// ============================================================================
+// 6. التصحيح الآلي على الخادم (يدعم المجموعات والاختبار المخصص)
+// ============================================================================
+function gradeAndSubmitExam(payload) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const gSheet = ss.getSheetByName("Groups");
+  const qSheet = ss.getSheetByName("Questions");
+  const rSheet = ss.getSheetByName("Results");
+
+  const userId = String(payload.userId || "").trim();
+  const groupId = String(payload.groupId || "").trim();
+  const fullName = String(payload.fullName || "تلميذ").trim();
+  const classGroup = String(payload.classGroup || "").trim();
+  const answers = payload.answers || {};
+  const questionIds = payload.questionIds || [];
+  let durationSec = Number(payload.durationSec || 0);
+
+  let groupTitle = String(payload.customTitle || groupId);
+  let maxDurationSec = 1800;
+
+  if (groupId !== "CUSTOM") {
+    const gRows = gSheet.getDataRange().getValues();
+    for (let i = 1; i < gRows.length; i++) {
+      if (String(gRows[i][0]).trim() === groupId) {
+        groupTitle = String(gRows[i][1]);
+        maxDurationSec = Number(gRows[i][5] || 20) * 60 + 20;
+        break;
+      }
+    }
+  }
+
+  if (payload.sessionToken) {
+    try {
+      const decoded = Utilities.newBlob(Utilities.base64DecodeWebSafe(payload.sessionToken)).getDataAsString();
+      const parts = decoded.split("|");
+      if (parts.length === 3 && parts[0] === userId && parts[1] === groupId) {
+        const realElapsed = Math.round((Date.now() - Number(parts[2])) / 1000);
+        if (realElapsed > 0) durationSec = Math.min(realElapsed, maxDurationSec);
+      }
+    } catch (e) {}
+  }
+
+  const qRows = qSheet.getDataRange().getValues();
+  const qById = {};
+  const orderedGroupQuestions = [];
+
+  for (let i = 1; i < qRows.length; i++) {
+    const qId = String(qRows[i][0] || "").trim();
+    const gIdRow = String(qRows[i][1] || "").trim();
+    const qText = String(qRows[i][3] || "").trim();
+    if (!qId || !qText) continue;
+
+    const item = {
+      id: qId,
+      groupId: gIdRow,
+      lesson: String(qRows[i][2] || "المقطع الأول"),
+      question: qText,
+      options: {
+        A: String(qRows[i][4]),
+        B: String(qRows[i][5]),
+        C: String(qRows[i][6]),
+        D: String(qRows[i][7])
+      },
+      correct: String(qRows[i][8] || "").trim().toUpperCase(),
+      explanation: String(qRows[i][9] || ""),
+      reference: String(qRows[i][11] || "")
+    };
+    qById[qId] = item;
+    if (groupId !== "CUSTOM" && gIdRow === groupId) {
+      orderedGroupQuestions.push(item);
+    }
+  }
+
+  let targetQuestions = orderedGroupQuestions;
+  if (groupId === "CUSTOM" && questionIds.length > 0) {
+    targetQuestions = questionIds.map(id => qById[String(id).trim()]).filter(Boolean);
+  }
+
+  let totalQ = targetQuestions.length;
+  let correctCount = 0;
+  const reviewList = [];
+  const lessonStats = {};
+
+  targetQuestions.forEach(q => {
+    const chosenOpt = String(answers[q.id] || "").trim().toUpperCase();
+    const isCorrect = (chosenOpt !== "" && chosenOpt === q.correct);
+    if (isCorrect) correctCount++;
+
+    if (!lessonStats[q.lesson]) lessonStats[q.lesson] = { total: 0, correct: 0 };
+    lessonStats[q.lesson].total++;
+    if (isCorrect) lessonStats[q.lesson].correct++;
+
+    reviewList.push({
+      id: q.id,
+      lesson: q.lesson,
+      question: q.question,
+      options: q.options,
+      chosen: chosenOpt || "لم يُجب",
+      correct: q.correct,
+      isCorrect: isCorrect,
+      explanation: q.explanation,
+      reference: q.reference
+    });
+  });
+
+  const score20 = totalQ > 0 ? Math.round(((correctCount / totalQ) * 20) * 100) / 100 : 0;
+  const percent = totalQ > 0 ? Math.round((correctCount / totalQ) * 100) : 0;
+  const now = new Date();
+  const dateStr = Utilities.formatDate(now, "GMT+1", "yyyy-MM-dd");
+  const certId = "CERT-2027-" + Utilities.formatDate(now, "GMT+1", "MMdd") + "-" + Math.floor(1000 + Math.random() * 9000);
+
+  rSheet.appendRow([
+    certId,
+    userId,
+    now,
+    fullName + " (" + classGroup + ")",
+    groupId,
+    groupTitle,
+    score20,
+    correctCount + "/" + totalQ,
+    durationSec
+  ]);
+
+  const strengths = [];
+  const weaknesses = [];
+  Object.keys(lessonStats).forEach(ls => {
+    const pct = Math.round((lessonStats[ls].correct / lessonStats[ls].total) * 100);
+    if (pct >= 75) strengths.push({ lesson: ls, percent: pct });
+    else if (pct < 60) weaknesses.push({ lesson: ls, percent: pct });
+  });
+
+  return {
+    status: "ok",
+    result: {
+      certId: certId,
+      fullName: fullName,
+      classGroup: classGroup,
+      groupId: groupId,
+      groupTitle: groupTitle,
+      score20: score20,
+      percent: percent,
+      correctCount: correctCount,
+      wrongCount: totalQ - correctCount,
+      totalQuestions: totalQ,
+      durationSec: durationSec,
+      dateStr: dateStr,
+      strengths: strengths,
+      weaknesses: weaknesses,
+      review: reviewList
+    },
+    bootstrap: getBootstrapData(userId)
+  };
+}
+
+// ============================================================================
+// 7. لوحة شرف المتفوقين (بدون تكرار التلميذ)
+// ============================================================================
+function computeDeduplicatedLeaderboard(rRows) {
+  const studentMap = {};
+  for (let i = 1; i < rRows.length; i++) {
+    const uid = String(rRows[i][1] || "").trim();
+    const rawName = String(rRows[i][3] || "").trim();
+    const gid = String(rRows[i][4] || "").trim();
+    const sc = Number(rRows[i][6] || 0);
+    const dur = Number(rRows[i][8] || 9999);
+    if (!uid || !rawName) continue;
+
+    if (!studentMap[uid]) {
+      studentMap[uid] = {
+        rawId: uid,
+        maskedId: uid.slice(0, 3) + "***" + uid.slice(-2),
+        displayName: rawName,
+        bestByGroup: {},
+        totalDuration: 0
+      };
+    }
+    const key = gid === "CUSTOM" ? ("CUSTOM_" + i) : gid;
+    if (studentMap[uid].bestByGroup[key] === undefined || sc > studentMap[uid].bestByGroup[key]) {
+      studentMap[uid].bestByGroup[key] = sc;
+      studentMap[uid].totalDuration = dur;
+    }
+  }
+
+  const list = Object.keys(studentMap).map(uid => {
+    const st = studentMap[uid];
+    const scores = Object.values(st.bestByGroup);
+    const totalPoints = Math.round(scores.reduce((a, b) => a + b, 0) * 100) / 100;
+    const avgScore = scores.length ? Math.round((totalPoints / scores.length) * 100) / 100 : 0;
+    return {
+      rawId: st.rawId,
+      maskedId: st.maskedId,
+      displayName: st.displayName,
+      completedCount: scores.length,
+      averageScore: avgScore,
+      totalPoints: totalPoints,
+      durationSec: st.totalDuration
+    };
+  });
+
+  list.sort((a, b) => {
+    if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+    if (b.averageScore !== a.averageScore) return b.averageScore - a.averageScore;
+    return a.durationSec - b.durationSec;
+  });
+
+  return list.slice(0, 25);
+}
+
+// ============================================================================
+// 8. دوال لوحة تحكم الأستاذ
+// ============================================================================
+function getAdminData() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const gSheet = ss.getSheetByName("Groups");
+  const qSheet = ss.getSheetByName("Questions");
+  const rSheet = ss.getSheetByName("Results");
+
+  const gRows = gSheet.getDataRange().getValues();
+  const qRows = qSheet.getDataRange().getValues();
+  const rRows = rSheet.getDataRange().getValues();
+
+  const questions = [];
+  const countMap = {};
+  for (let i = 1; i < qRows.length; i++) {
+    if (!qRows[i][0]) continue;
+    const gid = String(qRows[i][1]).trim();
+    countMap[gid] = (countMap[gid] || 0) + 1;
+    questions.push({
+      id: String(qRows[i][0]),
+      groupId: gid,
+      lesson: String(qRows[i][2]),
+      question: String(qRows[i][3]),
+      optionA: String(qRows[i][4]),
+      optionB: String(qRows[i][5]),
+      optionC: String(qRows[i][6]),
+      optionD: String(qRows[i][7]),
+      correct: String(qRows[i][8]),
+      explanation: String(qRows[i][9]),
+      difficulty: String(qRows[i][10]),
+      reference: String(qRows[i][11])
+    });
+  }
+
+  const groups = [];
+  for (let i = 1; i < gRows.length; i++) {
+    if (!gRows[i][0]) continue;
+    const gid = String(gRows[i][0]).trim();
+    groups.push({
+      groupId: gid,
+      title: String(gRows[i][1]),
+      subtitle: String(gRows[i][2]),
+      description: String(gRows[i][3]),
+      difficulty: String(gRows[i][4]),
+      durationMin: Number(gRows[i][5] || 20),
+      isPublished: String(gRows[i][6]).toUpperCase() === "TRUE",
+      isOpen: String(gRows[i][7]).toUpperCase() === "TRUE",
+      questionCount: countMap[gid] || 0
+    });
+  }
+
+  const results = [];
+  for (let i = 1; i < rRows.length; i++) {
+    if (!rRows[i][0]) continue;
+    results.push({
+      certId: String(rRows[i][0]),
+      userId: String(rRows[i][1]),
+      dateStr: Utilities.formatDate(new Date(rRows[i][2]), "GMT+1", "yyyy-MM-dd HH:mm"),
+      studentInfo: String(rRows[i][3]),
+      groupId: String(rRows[i][4]),
+      groupTitle: String(rRows[i][5]),
+      score20: Number(rRows[i][6] || 0),
+      correctCount: String(rRows[i][7]),
+      durationSec: Number(rRows[i][8] || 0)
+    });
+  }
+
+  return {
+    status: "ok",
+    groups: groups,
+    questions: questions,
+    results: results.reverse()
+  };
+}
+
+function adminSaveGroup(g) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const gSheet = ss.getSheetByName("Groups");
+  const rows = gSheet.getDataRange().getValues();
+  const gid = String(g.groupId || ("G" + Date.now())).trim();
+
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim() === gid) {
+      gSheet.getRange(i + 1, 2, 1, 5).setValues([[
+        g.title, g.subtitle, g.description, g.difficulty, Number(g.durationMin || 20)
+      ]]);
+      return { status: "ok", message: "تم تحديث المجموعة بنجاح" };
+    }
+  }
+
+  gSheet.appendRow([gid, g.title, g.subtitle, g.description, g.difficulty, Number(g.durationMin || 20), "FALSE", "TRUE"]);
+  return { status: "ok", message: "تم إنشاء المجموعة (غير منشورة حتى إضافة 20 سؤالاً)" };
+}
+
+function adminToggleGroup(groupId, field, value) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const gSheet = ss.getSheetByName("Groups");
+  const qSheet = ss.getSheetByName("Questions");
+
+  if (field === "isPublished" && value === true) {
+    const qRows = qSheet.getDataRange().getValues();
+    let validCount = 0;
+    for (let i = 1; i < qRows.length; i++) {
+      if (String(qRows[i][1]).trim() === groupId && String(qRows[i][3]).trim() !== "" && String(qRows[i][9]).trim() !== "") {
+        validCount++;
+      }
+    }
+    if (validCount < MIN_QUESTIONS_TO_PUBLISH) {
+      return {
+        status: "error",
+        message: "لا يمكن نشر المجموعة! يجب أن تحتوي على 20 سؤالاً مكتملاً بالتفسير على الأقل (الحالي: " + validCount + ")."
+      };
+    }
+  }
+
+  const rows = gSheet.getDataRange().getValues();
+  const colIdx = field === "isPublished" ? 7 : 8;
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim() === groupId) {
+      gSheet.getRange(i + 1, colIdx).setValue(value ? "TRUE" : "FALSE");
+      return { status: "ok", message: "تم تحديث حالة المجموعة" };
+    }
+  }
+  return { status: "error", message: "المجموعة غير موجودة" };
+}
+
+function adminSaveQuestion(q) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const qSheet = ss.getSheetByName("Questions");
+  const rows = qSheet.getDataRange().getValues();
+  const qId = String(q.id || ("Q" + Date.now())).trim();
+
+  const rowValues = [
+    qId, q.groupId, q.lesson, q.question,
+    q.optionA, q.optionB, q.optionC, q.optionD,
+    String(q.correct).toUpperCase(), q.explanation,
+    q.difficulty || "متوسط", q.reference || "مذكرات المقطع الأول"
+  ];
+
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim() === qId) {
+      qSheet.getRange(i + 1, 1, 1, 12).setValues([rowValues]);
+      return { status: "ok", message: "تم تعديل السؤال بنجاح" };
+    }
+  }
+
+  qSheet.appendRow(rowValues);
+  return { status: "ok", message: "تمت إضافة السؤال بنجاح" };
+}
+
+function adminDeleteQuestion(questionId) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const qSheet = ss.getSheetByName("Questions");
+  const rows = qSheet.getDataRange().getValues();
+  for (let i = rows.length - 1; i >= 1; i--) {
+    if (String(rows[i][0]).trim() === String(questionId).trim()) {
+      qSheet.deleteRow(i + 1);
+      return { status: "ok", message: "تم حذف السؤال" };
+    }
+  }
+  return { status: "error", message: "السؤال غير موجود" };
+}
+
+function adminReissueCert(certId) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const rSheet = ss.getSheetByName("Results");
+  const rows = rSheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim() === String(certId).trim()) {
+      const fullInfo = String(rows[i][3]);
+      const nameMatch = fullInfo.match(/^(.+?)\s*\((.+?)\)$/);
+      return {
+        status: "ok",
+        cert: {
+          certId: String(rows[i][0]),
+          fullName: nameMatch ? nameMatch[1] : fullInfo,
+          classGroup: nameMatch ? nameMatch[2] : "",
+          groupTitle: String(rows[i][5]),
+          score20: Number(rows[i][6]),
+          dateStr: Utilities.formatDate(new Date(rows[i][2]), "GMT+1", "yyyy-MM-dd")
+        }
+      };
+    }
+  }
+  return { status: "error", message: "رقم الشهادة غير موجود" };
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ============================================================================
+// 9. دوال التهيئة والتعبئة المقسمة (20 سؤالاً لكل مجموعة على حدة)
+// ============================================================================
+function initSheetsAndGroups() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  function getOrCreate(name, headers) {
+    let sh = ss.getSheetByName(name);
+    if (!sh) sh = ss.insertSheet(name);
+    sh.clear();
+    sh.appendRow(headers);
+    sh.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#0f2a4a").setFontColor("#ffffff");
+    return sh;
+  }
+
+  const gSheet = getOrCreate("Groups", ["Group_ID", "Title", "Subtitle", "Description", "Difficulty", "Duration_Min", "Is_Published", "Is_Open"]);
+  getOrCreate("Questions", ["ID", "Group_ID", "Lesson", "Question", "Option_A", "Option_B", "Option_C", "Option_D", "Correct_Option", "Explanation", "Difficulty", "Reference"]);
+  getOrCreate("Results", ["Cert_ID", "Telegram_ID", "Timestamp", "Student_Info", "Group_ID", "Group_Title", "Score_20", "Correct_Count", "Duration_Sec"]);
+  getOrCreate("Students", ["Telegram_ID", "Full_Name", "Class_Group", "School", "Updated_At"]);
+
+  const groupsData = [
+    ["G01", "المجموعة الأولى: العقيدة الإسلامية وأثرها", "الوحدة 01 • المذكرة 01", "20 سؤالاً حول مفهوم العقيدة، علاقة المعنى اللغوي بالاصطلاحي، وآثارها الفردية والاجتماعية.", "متوسط", 20, "FALSE", "TRUE"],
+    ["G02", "المجموعة الثانية: وسائل القرآن في تثبيت العقيدة", "الوحدة 02 • المذكرة 02", "20 سؤالاً حول أسباب الانحراف العقائدي ووسائل القرآن الخمس في تثبيت العقيدة.", "متوسط", 20, "FALSE", "TRUE"],
+    ["G03", "المجموعة الثالثة: الإسلام والرسالات السماوية", "الوحدة 03 • المذكرات 03–06", "20 سؤالاً حول وحدة الرسالات، تحريف اليهودية والنصرانية، وخصائص الرسالة الخاتمة.", "متقدم", 25, "FALSE", "TRUE"],
+    ["G04", "المجموعة الرابعة: العقل في القرآن الكريم", "الوحدة 04 • المذكرة 07", "20 سؤالاً حول مفهوم العقل، أهميته، دوره في تمحيص الموروثات، وحدود استعماله.", "متوسط", 20, "FALSE", "TRUE"],
+    ["G05", "المجموعة الخامسة: مقاصد الشريعة الإسلامية", "الوحدة 05 • المذكرة 08", "20 سؤالاً حول المقصد العام، الضروريات والحاجيات والتحسينيات، وأولويات الترتيب.", "متقدم", 25, "FALSE", "TRUE"],
+    ["G06", "المجموعة السادسة: محاربة الانحراف والجريمة", "الوحدة 06 • المذكرة 09", "20 سؤالاً حول الجانب الوقائي والعلاجي، الحدود الخمسة، القصاص والدية، والتعزير.", "متقدم", 25, "FALSE", "TRUE"],
+    ["G07", "المجموعة السابعة: المساواة أمام أحكام الشريعة", "الوحدة 07 • المذكرة 10", "20 سؤالاً حول حديث المرأة المخزومية، الفرق بين العدل والمساواة، وأحكام الشفاعة.", "سهل", 20, "FALSE", "TRUE"],
+    ["G08", "المجموعة الثامنة: الصحة النفسية والجسمية", "الوحدة 08 • المذكرة 11", "20 سؤالاً حول طرق حفظ الصحة النفسية والجسمية، الوقاية والعلاج والتأهيل.", "سهل", 20, "FALSE", "TRUE"],
+    ["G09", "المجموعة التاسعة: الاختبار الشامل الأول", "تقييم مرحلي شامل (1)", "20 سؤالاً متنوعاً يغطي جميع وحدات المقطع الأول وفق بناء امتحان البكالوريا.", "متقدم", 30, "FALSE", "TRUE"],
+    ["G10", "المجموعة العاشرة: الاختبار الشامل الثاني", "تقييم مرحلي شامل (2)", "20 سؤالاً جديداً كلياً للمراجعة النهائية لدروس المقطع الأول.", "متقدم", 30, "FALSE", "TRUE"],
+    ["G11", "المجموعة الحادية عشرة: الأحكام والفوائد", "مهارات المنهجية (1)", "20 سؤالاً تطبيقياً للتدرب على التمييز الدقيق بين الحكم الشرعي والفائدة المستنبطة.", "متوسط", 25, "FALSE", "TRUE"],
+    ["G12", "المجموعة الثانية عشرة: فهم النصوص الشرعية", "مهارات المنهجية (2)", "20 سؤالاً تحليلياً لاستنتاج وجه الدلالة والربط بين الآيات والأحاديث والمفاهيم.", "متقدم", 25, "FALSE", "TRUE"],
+    ["G13", "المجموعة الثالثة عشرة: محاكاة البكالوريا", "المستوى الممتاز (بكالوريا 2027)", "20 سؤالاً عالي التركيز يحاكي أصعب الوضعيات التحليلية في شهادة البكالوريا.", "تحدي", 35, "FALSE", "TRUE"]
+  ];
+  gSheet.getRange(2, 1, groupsData.length, 8).setValues(groupsData);
+  Logger.log("تم إنشاء أوراق الجدول ومجموعات الاختبار الـ 13 بنجاح!");
+}
+
+function upsertGroupQuestions(groupId, questionsList) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const qSheet = ss.getSheetByName("Questions");
+  const gSheet = ss.getSheetByName("Groups");
+  if (!qSheet || !gSheet) {
+    throw new Error("يرجى تشغيل دالة initSheetsAndGroups أولاً لإنشاء أوراق الجدول.");
+  }
+
+  const qRows = qSheet.getDataRange().getValues();
+  const header = qRows[0];
+  const keptRows = [];
+  for (let i = 1; i < qRows.length; i++) {
+    if (String(qRows[i][1]).trim() !== groupId && String(qRows[i][0]).trim() !== "") {
+      keptRows.push(qRows[i]);
+    }
+  }
+
+  const finalRows = keptRows.concat(questionsList);
+  qSheet.clearContents();
+  qSheet.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight("bold").setBackground("#0f2a4a").setFontColor("#ffffff");
+  if (finalRows.length > 0) {
+    qSheet.getRange(2, 1, finalRows.length, 12).setValues(finalRows);
+  }
+
+  if (questionsList.length >= MIN_QUESTIONS_TO_PUBLISH) {
+    const gRows = gSheet.getDataRange().getValues();
+    for (let i = 1; i < gRows.length; i++) {
+      if (String(gRows[i][0]).trim() === groupId) {
+        gSheet.getRange(i + 1, 7).setValue("TRUE");
+        break;
+      }
+    }
+  }
+  Logger.log("تم إدراج " + questionsList.length + " سؤالاً للمجموعة " + groupId + " ونشرها بنجاح!");
+}

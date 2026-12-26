@@ -1,0 +1,42 @@
+{
+  "name": "islamic-secondary-app",
+  "private": true,
+  "version": "1.1.0",
+  "description": "منصة العلوم الإسلامية للتعليم الثانوي (1 ثانوي، 2 ثانوي، 3 ثانوي) — إشراف الأستاذ شارف زكرياء",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "seed:sql": "node scripts/generate-seed-sql.mjs",
+    "android:init": "npx cap add android && node scripts/prepare-android-assets.mjs",
+    "android:sync": "npm run build && node scripts/prepare-android-assets.mjs && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@supabase/supabase-js": "^2.49.1",
+    "@twa-dev/sdk": "^7.10.0",
+    "jspdf": "^2.5.2",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.6.2",
+    "vitest": "^2.1.8"
+  }
+}

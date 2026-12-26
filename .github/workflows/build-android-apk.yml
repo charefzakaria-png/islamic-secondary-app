@@ -1,0 +1,84 @@
+name: Build Android APK (منصة العلوم الإسلامية للتعليم الثانوي)
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run unit tests
+        run: npm test -- --run
+
+      - name: Build production web bundle (100% offline assets)
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: npm run build
+
+      - name: Generate Capacitor Android project & sync dist/
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          node scripts/prepare-android-assets.mjs
+          npx cap sync android
+
+      - name: Compile installable Android APK (Gradle)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare final APK file
+        run: |
+          mkdir -p apk-output
+          cp android/app/build/outputs/apk/debug/app-debug.apk "apk-output/islamic-secondary-app-charef.apk"
+          ls -lh apk-output/
+
+      - name: Upload APK Artifact (Direct Actions Download)
+        uses: actions/upload-artifact@v4
+        with:
+          name: islamic-secondary-app-apk
+          path: apk-output/islamic-secondary-app-charef.apk
+          retention-days: 90
+
+      - name: Publish APK to GitHub Release (Latest Download Link)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1.0
+          name: منصة العلوم الإسلامية للتعليم الثانوي — الإصدار 1.1.0 (APK)
+          body: |
+            تطبيق أندرويد رسمي (يعمل 100% أوفلاين بدون إنترنت) لمنصة العلوم الإسلامية للتعليم الثانوي (1AS • 2AS • 3AS) — إشراف الأستاذ شارف زكرياء.
+
+            - 64 درساً مشكولاً مع مخططات تفاعلية وملخصات PDF
+            - حوليات البكالوريا الرسمية (2015–2026) والتجريبية
+            - 23 مجموعة تحدي (380 سؤالاً) + 108 بطاقات ريلز صوتية + صيد الفخاخ
+            - مزامنة تلقائية لمشاركات الأوفلاين مع لوحة الأستاذ + رسائل التشجيع + العدّ التنازلي للبكالوريا 2027
+          files: apk-output/islamic-secondary-app-charef.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,58 @@
+مخطط قاعدة البيانات في Supabase
+students: (id, telegram_id UNIQUE, full_name, class_group, school, created_at, updated_at)
+
+admin_users: (id, telegram_id UNIQUE, role, full_name) — مفصول تماماً لحماية لوحة الأستاذ.
+
+exam_groups: (id, code, title, subtitle, description, category, difficulty, duration_min, is_published, is_open)
+
+questions: (id, group_id FK, lesson_name, question_text, difficulty, explanation, wrong_options_note, reference_source, page_number)
+
+options: (id, question_id FK, option_key [A-D], option_text, is_correct) — عمود is_correct محجوب عن التلاميذ عبر RLS ولا يُقرأ إلا داخل Edge Function عند التصحيح.
+
+attempts: (id, student_id FK, group_id FK, is_custom, selected_lessons, question_ids, started_at, expires_at, submitted_at, status) — يمنع التلاعب بالمؤقت.
+
+answers: (id, attempt_id FK, question_id FK, selected_option, is_correct, answered_at)
+
+results: (id, attempt_id FK, student_id FK, group_id FK, score_20, correct_count, wrong_count, percentage, duration_sec)
+
+certificates: (id, cert_code UNIQUE, result_id FK, student_id FK, issued_at)
+
+4. خارطة الشاشات الـ 14
+Splash Screen: شعار المنصة مع قوس محراب إسلامي وتحميل آمن لبيانات Telegram.
+
+الصفحة الرئيسية: بطاقة ترحيبية زجاجية، مؤشرات الأداء (المعدل، أفضل علامة، المنجزة، الترتيب)، وآخر المحاولات.
+
+تسجيل بيانات التلميذ: الاسم واللقب، الشعبة/القسم، المؤسسة (افتراضياً ثانوية الشهيد محمد الطاهر قدوري).
+
+مجموعات الاختبارات: بطاقات الوحدات + الاختبار المخصص (تحديد الدروس وانتقاء 20 سؤالاً).
+
+تفاصيل الاختبار: عدد الأسئلة (20)، المدة، مستوى الصعوبة، قواعد الاختبار، وزر البدء.
+
+أداء الاختبار: سؤال واحد في الشاشة، شريط تقدم، مؤقت خادمي، خريطة الأسئلة المجابة/غير المجابة، وتأكيد التسليم.
+
+شاشة النتيجة: حلقة العلامة من 20، النسبة المئوية، الإجابات الصحيحة/الخاطئة، الدروس التي تحتاج مراجعة، واقتراح الاختبار التالي.
+
+التصحيح والتفسير: مراجعة كل سؤال مع التفسير العلمي وسبب خطأ البدائل والمرجع.
+
+ترتيب التلاميذ: لوحة شرف تعتمد أفضل علامة لكل تلميذ دون تكرار، مع إخفاء البيانات الحساسة.
+
+إنجازات التلميذ: تتبع تطور العلامات عبر الزمن وسجل المحاولات الكامل.
+
+صفحة الشهادات: معرض الشهادات المحصلة مع معاينة وتنزيل PDF A4 ومشاركة.
+
+التعريف بالمنصة والأستاذ: بطاقة تعريفية بالأستاذ شارف زكرياء وثانوية الشهيد محمد الطاهر قدوري وأهداف المنصة.
+
+لوحة تحكم الأستاذ: إحصائيات شاملة، نشر/إخفاء وفتح/إغلاق الاختبارات، متابعة النتائج وتصدير Excel/CSV.
+
+إدارة الأسئلة والاختبارات: نماذج إضافة وتعديل وحذف الأسئلة والمجموعات دون لمس الكود.
+
+5. مراحل التنفيذ المتسلسلة
+المرحلة 3: إنشاء هيكل المشروع (Vite + React + TS + Tailwind) وأخذ نسخة احتياطية للملفات القديمة في backup/.
+
+المرحلة 4: بناء نظام التصميم الزجاجي الإسلامي وتطوير الشاشات الـ 14 كاملة.
+
+المرحلة 5: كتابة migrations وRLS وEdge Functions في Supabase، وترحيل الأسئلة الـ 80 الجاهزة (G01–G04) ثم استكمال G05–G13 من المذكرة.
+
+المرحلة 6: اختبار شامل لدورة التلميذ والأستاذ والمؤقت والشهادات على مقاسات شاشات الهواتف.
+
+المرحلة 7: تسليم أدلة USER_GUIDE.md وDEPLOYMENT_GUIDE.md والنشر النهائي.

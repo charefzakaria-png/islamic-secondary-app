@@ -1,0 +1,291 @@
+:root,
+[data-theme='royal'] {
+  color-scheme: dark;
+
+  /* Surfaces & Backdrops — الملكي الليلي */
+  --bg-page: #0B1120;
+  --bg-page-gradient: radial-gradient(circle at 15% 12%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 85% 88%, rgba(245, 158, 11, 0.12) 0%, transparent 45%),
+    linear-gradient(160deg, #0B1120 0%, #0F172A 55%, #091224 100%);
+  --bg-card: rgba(30, 41, 59, 0.70);
+  --bg-card-elevated: rgba(30, 41, 59, 0.86);
+  --bg-surface-subtle: rgba(15, 23, 42, 0.72);
+  --bg-header: rgba(11, 17, 32, 0.86);
+  --bg-nav: rgba(11, 17, 32, 0.90);
+  --card-blur: 12px;
+
+  /* Borders & Shadows */
+  --border-subtle: rgba(148, 163, 184, 0.22);
+  --border-gold: rgba(212, 175, 55, 0.36);
+  --border-hg: rgba(245, 158, 11, 0.42);
+  --shadow-card: 0 12px 34px -10px rgba(0, 0, 0, 0.52);
+
+  /* Typography */
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #CBD5E1;
+
+  /* Subject Accents */
+  --accent-islamic: #10B981;
+  --accent-islamic-strong: #059669;
+  --accent-islamic-soft: rgba(16, 185, 129, 0.16);
+  --accent-islamic-border: rgba(16, 185, 129, 0.42);
+  --accent-islamic-text: #6EE7B7;
+
+  --accent-hg: #F59E0B;
+  --accent-hg-strong: #D97706;
+  --accent-hg-soft: rgba(245, 158, 11, 0.16);
+  --accent-hg-border: rgba(245, 158, 11, 0.45);
+  --accent-hg-text: #FCD34D;
+
+  --accent-gold: #D4AF37;
+  --accent-gold-text: #F3D98B;
+  --accent-gold-soft: rgba(212, 175, 55, 0.16);
+  --accent-info-text: #7DD3FC;
+  --accent-info-soft: rgba(56, 189, 248, 0.16);
+
+  /* Banners */
+  --banner-islamic-bg: linear-gradient(180deg, rgba(6, 78, 59, 0.82) 0%, rgba(15, 23, 42, 0.92) 100%);
+  --banner-hg-bg: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(11, 17, 32, 0.96) 100%);
+  --banner-text: #F8FAFC;
+  --banner-subtext: rgba(248, 250, 252, 0.82);
+
+  /* Interactive Buttons */
+  --btn-emerald-bg: linear-gradient(270deg, #10B981 0%, #059669 100%);
+  --btn-emerald-text: #042F2E;
+  --btn-gold-bg: linear-gradient(270deg, #D4AF37 0%, #B89225 100%);
+  --btn-gold-text: #0B1120;
+  --btn-amber-bg: linear-gradient(270deg, #F59E0B 0%, #D97706 100%);
+  --btn-amber-text: #0B1120;
+  --btn-outline-bg: rgba(30, 41, 59, 0.72);
+  --btn-outline-text: #F8FAFC;
+
+  /* Feedback States */
+  --success-bg: rgba(6, 78, 59, 0.78);
+  --success-border: #10B981;
+  --success-text: #ECFDF5;
+  --success-badge: #6EE7B7;
+
+  --error-bg: rgba(136, 19, 55, 0.75);
+  --error-border: #F43F5E;
+  --error-text: #FFF1F2;
+  --error-badge: #FDA4AF;
+
+  --warning-bg: rgba(120, 53, 15, 0.55);
+  --warning-border: rgba(245, 158, 11, 0.50);
+  --warning-text: #FEF3C7;
+
+  --info-bg: rgba(15, 42, 74, 0.84);
+  --info-border: rgba(245, 158, 11, 0.50);
+  --info-text: #F8FAFC;
+
+  /* Ambient Blobs */
+  --blob-islamic-1: rgba(16, 185, 129, 0.16);
+  --blob-islamic-2: rgba(212, 175, 55, 0.11);
+  --blob-hg-1: rgba(245, 158, 11, 0.16);
+  --blob-hg-2: rgba(56, 189, 248, 0.13);
+
+  /* Native Option Select Background */
+  --select-option-bg: #0F172A;
+  --select-option-text: #F8FAFC;
+  --ripple-color: rgba(248, 250, 252, 0.25);
+
+  /* Legacy aliases kept for compatibility */
+  --color-emerald-deep: #042f2e;
+  --color-emerald-islamic: #064e3b;
+  --color-emerald-soft: #10b981;
+  --color-emerald-glow: #10b981;
+  --color-gold-metallic: #d4af37;
+  --color-gold-light: #f3e5ab;
+  --color-ivory: #f8fafc;
+  --color-navy-deep: #0b1120;
+  --color-navy-slate: #1e293b;
+}
+
+[data-theme='warm'] {
+  color-scheme: light;
+
+  /* Surfaces & Backdrops — الأكاديمي الدافئ */
+  --bg-page: #FAF9F6;
+  --bg-page-gradient: radial-gradient(circle at 15% 10%, rgba(15, 118, 110, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(180, 83, 9, 0.06) 0%, transparent 45%),
+    linear-gradient(180deg, #FAF9F6 0%, #F5F3EE 100%);
+  --bg-card: #FFFFFF;
+  --bg-card-elevated: #FFFFFF;
+  --bg-surface-subtle: #F5F4F0;
+  --bg-header: rgba(250, 249, 246, 0.94);
+  --bg-nav: rgba(255, 255, 255, 0.96);
+  --card-blur: 10px;
+
+  /* Borders & Shadows */
+  --border-subtle: #E7E5E4;
+  --border-gold: #D6D3D1;
+  --border-hg: rgba(180, 83, 9, 0.35);
+  --shadow-card: 0 8px 24px -8px rgba(28, 25, 23, 0.09), 0 1px 2px rgba(28, 25, 23, 0.04);
+
+  /* Typography */
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --text-muted: #44403C;
+
+  /* Subject Accents */
+  --accent-islamic: #0F766E;
+  --accent-islamic-strong: #115E59;
+  --accent-islamic-soft: rgba(15, 118, 110, 0.11);
+  --accent-islamic-border: rgba(15, 118, 110, 0.36);
+  --accent-islamic-text: #0F766E;
+
+  --accent-hg: #B45309;
+  --accent-hg-strong: #92400E;
+  --accent-hg-soft: rgba(180, 83, 9, 0.11);
+  --accent-hg-border: rgba(180, 83, 9, 0.38);
+  --accent-hg-text: #B45309;
+
+  --accent-gold: #B45309;
+  --accent-gold-text: #92400E;
+  --accent-gold-soft: rgba(180, 83, 9, 0.10);
+  --accent-info-text: #0369A1;
+  --accent-info-soft: rgba(3, 105, 161, 0.10);
+
+  /* Banners */
+  --banner-islamic-bg: linear-gradient(145deg, #FFFFFF 0%, #F0FDFA 100%);
+  --banner-hg-bg: linear-gradient(145deg, #FFFFFF 0%, #FFFBEB 100%);
+  --banner-text: #1C1917;
+  --banner-subtext: #57534E;
+
+  /* Interactive Buttons */
+  --btn-emerald-bg: linear-gradient(270deg, #0F766E 0%, #115E59 100%);
+  --btn-emerald-text: #FFFFFF;
+  --btn-gold-bg: linear-gradient(270deg, #B45309 0%, #92400E 100%);
+  --btn-gold-text: #FFFFFF;
+  --btn-amber-bg: linear-gradient(270deg, #B45309 0%, #92400E 100%);
+  --btn-amber-text: #FFFFFF;
+  --btn-outline-bg: #FFFFFF;
+  --btn-outline-text: #1C1917;
+
+  /* Feedback States */
+  --success-bg: #ECFDF5;
+  --success-border: #0F766E;
+  --success-text: #064E3B;
+  --success-badge: #0F766E;
+
+  --error-bg: #FFF1F2;
+  --error-border: #E11D48;
+  --error-text: #881337;
+  --error-badge: #BE123C;
+
+  --warning-bg: #FFFBEB;
+  --warning-border: #D97706;
+  --warning-text: #78350F;
+
+  --info-bg: #FEFCE8;
+  --info-border: rgba(180, 83, 9, 0.40);
+  --info-text: #1C1917;
+
+  /* Ambient Blobs */
+  --blob-islamic-1: rgba(15, 118, 110, 0.10);
+  --blob-islamic-2: rgba(180, 83, 9, 0.08);
+  --blob-hg-1: rgba(180, 83, 9, 0.10);
+  --blob-hg-2: rgba(217, 119, 6, 0.07);
+
+  --select-option-bg: #FFFFFF;
+  --select-option-text: #1C1917;
+  --ripple-color: rgba(28, 25, 23, 0.12);
+
+  --color-ivory: #1C1917;
+  --color-navy-deep: #FAF9F6;
+  --color-navy-slate: #FFFFFF;
+}
+
+[data-theme='modern'] {
+  color-scheme: light;
+
+  /* Surfaces & Backdrops — العصري المشرق */
+  --bg-page: #F1F5F9;
+  --bg-page-gradient: linear-gradient(155deg, #F1F5F9 0%, #E2E8F0 100%);
+  --bg-card: rgba(255, 255, 255, 0.78);
+  --bg-card-elevated: rgba(255, 255, 255, 0.90);
+  --bg-surface-subtle: rgba(241, 245, 249, 0.88);
+  --bg-header: rgba(241, 245, 249, 0.86);
+  --bg-nav: rgba(255, 255, 255, 0.88);
+  --card-blur: 14px;
+
+  /* Borders & Shadows */
+  --border-subtle: rgba(255, 255, 255, 0.80);
+  --border-gold: rgba(79, 70, 229, 0.24);
+  --border-hg: rgba(79, 70, 229, 0.34);
+  --shadow-card: 0 10px 30px -10px rgba(15, 23, 42, 0.11), 0 0 0 1px rgba(148, 163, 184, 0.24);
+
+  /* Typography */
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #334155;
+
+  /* Subject Accents */
+  --accent-islamic: #059669;
+  --accent-islamic-strong: #047857;
+  --accent-islamic-soft: rgba(5, 150, 105, 0.12);
+  --accent-islamic-border: rgba(5, 150, 105, 0.38);
+  --accent-islamic-text: #047857;
+
+  --accent-hg: #4F46E5;
+  --accent-hg-strong: #4338CA;
+  --accent-hg-soft: rgba(79, 70, 229, 0.11);
+  --accent-hg-border: rgba(79, 70, 229, 0.38);
+  --accent-hg-text: #4338CA;
+
+  --accent-gold: #4F46E5;
+  --accent-gold-text: #3730A3;
+  --accent-gold-soft: rgba(79, 70, 229, 0.11);
+  --accent-info-text: #0284C7;
+  --accent-info-soft: rgba(2, 132, 199, 0.11);
+
+  /* Banners */
+  --banner-islamic-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.90) 0%, rgba(236, 253, 245, 0.88) 100%);
+  --banner-hg-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.90) 0%, rgba(238, 242, 255, 0.90) 100%);
+  --banner-text: #0F172A;
+  --banner-subtext: #475569;
+
+  /* Interactive Buttons */
+  --btn-emerald-bg: linear-gradient(270deg, #059669 0%, #047857 100%);
+  --btn-emerald-text: #FFFFFF;
+  --btn-gold-bg: linear-gradient(270deg, #4F46E5 0%, #4338CA 100%);
+  --btn-gold-text: #FFFFFF;
+  --btn-amber-bg: linear-gradient(270deg, #4F46E5 0%, #4338CA 100%);
+  --btn-amber-text: #FFFFFF;
+  --btn-outline-bg: rgba(255, 255, 255, 0.86);
+  --btn-outline-text: #0F172A;
+
+  /* Feedback States */
+  --success-bg: #ECFDF5;
+  --success-border: #059669;
+  --success-text: #064E3B;
+  --success-badge: #047857;
+
+  --error-bg: #FFF1F2;
+  --error-border: #E11D48;
+  --error-text: #881337;
+  --error-badge: #BE123C;
+
+  --warning-bg: #EEF2FF;
+  --warning-border: #4F46E5;
+  --warning-text: #1E1B4B;
+
+  --info-bg: rgba(255, 255, 255, 0.92);
+  --info-border: rgba(79, 70, 229, 0.36);
+  --info-text: #0F172A;
+
+  /* Ambient Blobs */
+  --blob-islamic-1: rgba(5, 150, 105, 0.14);
+  --blob-islamic-2: rgba(79, 70, 229, 0.09);
+  --blob-hg-1: rgba(79, 70, 229, 0.14);
+  --blob-hg-2: rgba(14, 165, 233, 0.12);
+
+  --select-option-bg: #FFFFFF;
+  --select-option-text: #0F172A;
+  --ripple-color: rgba(15, 23, 42, 0.12);
+
+  --color-ivory: #0F172A;
+  --color-navy-deep: #F1F5F9;
+  --color-navy-slate: #FFFFFF;
+}

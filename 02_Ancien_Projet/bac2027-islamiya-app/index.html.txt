@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>منصة الأستاذ شارف زكرياء | العلوم الإسلامية - بكالوريا 2027</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-950: #091b32;
+      --navy-900: #0f2a4a;
+      --navy-800: #163b66;
+      --emerald-600: #198754;
+      --emerald-700: #146c43;
+      --emerald-soft: #e6f4ed;
+      --blue-soft: #e8f0fa;
+      --amber-soft: #fef6e4;
+      --bg-page: #f2f5f9;
+      --card-bg: #ffffff;
+      --text-main: #18283e;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* الرأس الكحلي العلوي */
+    .navy-topbar {
+      background: linear-gradient(160deg, var(--navy-900), var(--navy-950));
+      color: #ffffff;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 3px 12px rgba(9, 27, 50, 0.14);
+    }
+
+    .navy-topbar h1 {
+      font-size: 1.06rem;
+      font-weight: 800;
+    }
+
+    .topbar-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    /* رأس الصفحة الرئيسية المنحني */
+    .home-hero {
+      background: linear-gradient(165deg, var(--navy-900) 0%, var(--navy-950) 100%);
+      color: #ffffff;
+      padding: 20px 18px 28px;
+      border-radius: 0 0 28px 28px;
+      box-shadow: 0 6px 20px rgba(15, 42, 74, 0.18);
+    }
+
+    .page-body {
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 2px 10px rgba(15, 42, 74, 0.05);
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 6px 0 12px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy-900);
+    }
+
+    .section-link {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--emerald-600);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* شبكة النظرة العامة 2x2 */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 2px 8px rgba(15, 42, 74, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-box .lbl {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .stat-box .val {
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: var(--navy-900);
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    /* الأزرار */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-green { background: var(--emerald-600); color: #ffffff; box-shadow: 0 4px 12px rgba(25, 135, 84, 0.24); }
+    .btn-navy { background: var(--navy-900); color: #ffffff; }
+    .btn-light { background: #ffffff; color: var(--navy-900); border: 1.5px solid var(--border-light); }
+    .btn-sm { padding: 7px 14px; font-size: 0.8rem; width: auto; border-radius: 9px; }
+
+    /* مدخلات النماذج */
+    label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--navy-900); margin: 10px 0 5px; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-light);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--emerald-600);
+      background: #ffffff;
+    }
+
+    /* بطاقة مجموعة الاختبار (مطابقة للشاشة 3 في الصورة) */
+    .group-item-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 2px 8px rgba(15, 42, 74, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .group-thumb {
+      width: 54px;
+      height: 54px;
+      min-width: 54px;
+      border-radius: 14px;
+      background: var(--blue-soft);
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    /* مربعات اختيار الدروس للاختبار المخصص */
+    .lesson-check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-light);
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: 0.15s;
+    }
+    .lesson-check-item.checked {
+      border-color: var(--emerald-600);
+      background: var(--emerald-soft);
+    }
+    .lesson-check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--emerald-600);
+      cursor: pointer;
+    }
+
+    /* شاشة أداء الاختبار (مطابقة للشاشة 4 في الصورة) */
+    .exam-status-bar {
+      background: #ffffff;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--emerald-600);
+      direction: ltr;
+    }
+    .timer-pill.low { color: var(--danger); }
+
+    .opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      text-align: right;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-light);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.93rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .opt-row .letter-box {
+      min-width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--navy-900);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+    .opt-row.selected {
+      background: var(--emerald-600);
+      border-color: var(--emerald-600);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(25, 135, 84, 0.25);
+    }
+    .opt-row.selected .letter-box {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    /* شريط التبويب المزدوج في تفاصيل النتيجة (الملخص / الأسئلة) */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .seg-tab-btn {
+      padding: 9px;
+      border: none;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .seg-tab-btn.active {
+      background: var(--navy-900);
+      color: #ffffff;
+    }
+
+    /* أكورديون مراجعة الأسئلة (مطابق للشاشة 4 في الصف السفلي) */
+    .acc-item {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 13px;
+      margin-bottom: 9px;
+      overflow: hidden;
+    }
+    .acc-head {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .acc-body {
+      padding: 12px 14px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.84rem;
+      line-height: 1.75;
+    }
+
+    /* شريط التنقل السفلي (مطابق للصورة) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      box-shadow: 0 -2px 10px rgba(15, 42, 74, 0.05);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.15rem; }
+    .nav-btn.active { color: var(--emerald-600); }
+
+    .footer-sign {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 14px 10px 6px;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #certPrintArea, #certPrintArea * { visibility: visible; }
+      #certPrintArea { position: fixed; left: 0; top: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+
+  <!-- شاشة التحميل -->
+  <div id="viewLoading" style="text-align:center; padding:80px 20px;">
+    <div style="font-size:2.4rem; margin-bottom:10px;">📘</div>
+    <div style="font-weight:800; color:var(--navy-900);">جاري تحميل منصة الأستاذ شارف زكرياء...</div>
+  </div>
+
+  <!-- 1. شاشة الترحيب وتسجيل الدخول (مطابقة للشاشة الأولى في الصورة) -->
+  <div id="viewOnboarding" class="page-body hidden" style="padding-top:26px;">
+    <div class="card" style="text-align:center; padding:26px 20px;">
+      <!-- شعار المنصة -->
+      <div style="width:74px; height:74px; margin:0 auto 12px; border-radius:20px; background:var(--blue-soft); display:flex; align-items:center; justify-content:center;">
+        <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+          <rect x="10" y="14" width="44" height="36" rx="6" stroke="#0f2a4a" stroke-width="3.5" fill="#ffffff"/>
+          <path d="M22 32L29 39L43 24" stroke="#198754" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h1 style="font-size:1.25rem; font-weight:900; color:var(--navy-900);">منصة الأستاذ شارف زكرياء</h1>
+      <div style="font-size:0.82rem; font-weight:700; color:var(--emerald-600); margin-top:2px;">— العلوم الإسلامية • بكالوريا 2027 —</div>
+      <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">ثانوية الشهيد محمد الطاهر قدوري • عين التوتة – ولاية باتنة</div>
+
+      <hr style="border:none; border-top:1px solid var(--border-light); margin:16px 0;" />
+
+      <div style="font-weight:800; font-size:1.05rem; color:var(--navy-900);">مرحباً بك</div>
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">أكمل بياناتك للدخول إلى فضاء الاختبارات</div>
+
+      <!-- أزرار التبديل بين طالب وأستاذ -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+        <button type="button" id="roleStudentBtn" class="btn btn-navy btn-sm" style="width:100%; padding:10px;" onclick="selectLoginRole('student')">🎓 طالب</button>
+        <button type="button" id="roleTeacherBtn" class="btn btn-light btn-sm" style="width:100%; padding:10px;" onclick="selectLoginRole('teacher')">🛡️ أستاذ المادة</button>
+      </div>
+
+      <div id="studentLoginFields" style="text-align:right;">
+        <label>الاسم واللقب الكامل:</label>
+        <input type="text" id="inpFullName" placeholder="أدخل اسمك ولقبك الكامل" />
+
+        <label>القسم / الشعبة:</label>
+        <select id="inpClassGroup">
+          <option value="3 علوم تجريبية 1">3 علوم تجريبية 1</option>
+          <option value="3 علوم تجريبية 2">3 علوم تجريبية 2</option>
+          <option value="3 تسيير واقتصاد">3 تسيير واقتصاد</option>
+          <option value="3 آداب وفلسفة">3 آداب وفلسفة</option>
+          <option value="3 رياضيات / تقني رياضي">3 رياضيات / تقني رياضي</option>
+          <option value="3 لغات أجنبية">3 لغات أجنبية</option>
+          <option value="مترشح حر / مؤسسة أخرى">مترشح حر / مؤسسة أخرى</option>
+        </select>
+
+        <label>المؤسسة التعليمية:</label>
+        <input type="text" id="inpSchool" value="ثانوية الشهيد محمد الطاهر قدوري" />
+
+        <button class="btn btn-green" style="margin-top:18px;" onclick="submitProfile()">دخول</button>
+      </div>
+
+      <div id="teacherLoginInfo" class="hidden" style="text-align:center; padding:10px 0;">
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">يتم التحقق تلقائياً من حساب <strong>الأستاذ شارف زكرياء</strong> عبر معرف تيليغرام المرتبط بالخادم.</p>
+        <button class="btn btn-green" onclick="enterAsTeacher()">دخول لوحة الأستاذ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. الشاشة الرئيسية: نظرة عامة + آخر الاختبارات (مطابقة للشاشة 2 في الصورة) -->
+  <div id="viewHome" class="hidden">
+    <div class="home-hero">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,0.14); display:flex; align-items:center; justify-content:center; font-size:1.25rem;">🎓</div>
+          <div>
+            <div style="font-size:0.76rem; opacity:0.82;">مرحباً</div>
+            <div id="homeStudentName" style="font-size:1.08rem; font-weight:800;">التلميذ</div>
+            <div id="homeStudentMeta" style="font-size:0.74rem; opacity:0.78;"></div>
+          </div>
+        </div>
+        <button class="topbar-icon-btn" title="تعديل بياناتي" onclick="openEditProfile()">⚙️</button>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="section-header">
+        <span class="section-title">نظرة عامة</span>
+        <span style="font-size:0.76rem; color:var(--text-muted);">بكالوريا 2027</span>
+      </div>
+
+      <!-- 4 بطاقات إحصائية مطابقة للصورة -->
+      <div class="overview-grid">
+        <div class="stat-box" onclick="navTo('exams')" style="cursor:pointer;">
+          <div>
+            <div class="lbl">المجموعات المتاحة</div>
+            <div class="val" id="stAvailable">0</div>
+          </div>
+          <div class="stat-icon" style="background:var(--blue-soft); color:var(--navy-900);">📋</div>
+        </div>
+
+        <div class="stat-box">
+          <div>
+            <div class="lbl">الاختبارات المنجزة</div>
+            <div class="val" id="stCompleted">0</div>
+          </div>
+          <div class="stat-icon" style="background:var(--emerald-soft); color:var(--emerald-600);">✅</div>
+        </div>
+
+        <div class="stat-box">
+          <div>
+            <div class="lbl">متوسط الدرجة</div>
+            <div class="val" id="stAvgPct">0%</div>
+          </div>
+          <div class="stat-icon" style="background:var(--emerald-soft); color:var(--emerald-600);">📈</div>
+        </div>
+
+        <div class="stat-box" onclick="navTo('results')" style="cursor:pointer;">
+          <div>
+            <div class="lbl">الترتيب العام</div>
+            <div class="val" id="stRank">-</div>
+          </div>
+          <div class="stat-icon" style="background:var(--amber-soft); color:#d97706;">🏆</div>
+        </div>
+      </div>
+
+      <!-- زر سريع للانتقال إلى مجموعات الاختبار والاختبار المخصص -->
+      <button class="btn btn-green" style="margin-bottom:16px;" onclick="navTo('exams')">📝 الدخول إلى مجموعات الاختبار والاختبار المخصص</button>
+
+      <!-- آخر الاختبارات -->
+      <div class="section-header">
+        <span class="section-title">آخر الاختبارات</span>
+        <button class="section-link" onclick="navTo('results')">عرض الكل</button>
+      </div>
+      <div id="homeRecentList"></div>
+    </div>
+  </div>
+
+  <!-- 3. شاشة مجموعات الاختبار + الاختبار المخصص (مطابقة للشاشة 3 مع ميزة اختيار الدروس) -->
+  <div id="viewExams" class="hidden">
+    <div class="navy-topbar">
+      <button class="topbar-icon-btn" onclick="navTo('home')">→</button>
+      <h1>مجموعات الاختبار</h1>
+      <div style="width:34px;"></div>
+    </div>
+
+    <div class="page-body">
+      <!-- بطاقة الاختبار المخصص: التلميذ يعلم درس أو درسين أو ثلاثة ويُختار له 20 سؤالاً -->
+      <div class="card" style="border:2px solid var(--emerald-600);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-weight:900; color:var(--navy-900); font-size:0.98rem;">🎯 اختبار مخصص (اختر دروسك)</span>
+          <span id="customCountBadge" style="background:var(--emerald-soft); color:var(--emerald-600); padding:3px 9px; border-radius:99px; font-size:0.74rem; font-weight:800;">0 دروس محددة</span>
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+          علّم درساً واحداً أو درسين أو ثلاثة أو أكثر، وسيقوم النظام بانتقاء <strong>20 سؤالاً</strong> متنوعاً منها لاختبارك:
+        </p>
+
+        <div id="customLessonsContainer"></div>
+
+        <button class="btn btn-green" style="margin-top:8px;" onclick="launchCustomExam()">🚀 ابدأ الاختبار المخصص (20 سؤالاً)</button>
+      </div>
+
+      <!-- مجموعات الاختبار المعتمدة: المجموعة الأولى، المجموعة الثانية... -->
+      <div class="section-header" style="margin-top:16px;">
+        <span class="section-title">📚 مجموعات الاختبار المعتمدة</span>
+      </div>
+      <div id="groupsListContainer"></div>
+    </div>
+  </div>
+
+  <!-- 4. شاشة أداء الاختبار (مطابقة للشاشة 4 في الصورة) -->
+  <div id="viewExam" class="hidden">
+    <div class="navy-topbar">
+      <button class="topbar-icon-btn" onclick="cancelExamPrompt()">✕</button>
+      <h1 id="examTopTitle">أداء الاختبار</h1>
+      <div style="width:34px;"></div>
+    </div>
+
+    <div class="exam-status-bar">
+      <div class="timer-pill" id="hudTimerBox">
+        <span>⏱️</span>
+        <span id="hudTimer">00:20:00</span>
+      </div>
+      <div style="font-weight:800; font-size:0.88rem; color:var(--navy-900);" id="hudCounter">السؤال 1 / 20</div>
+    </div>
+    <div style="height:4px; background:#e2e8f0; width:100%;">
+      <div id="examProgressFill" style="height:100%; background:var(--emerald-600); width:5%; transition:width 0.3s;"></div>
+    </div>
+
+    <div class="page-body">
+      <div class="card" style="padding:18px 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span id="qLessonTag" style="background:var(--blue-soft); color:var(--navy-900); padding:3px 10px; border-radius:8px; font-size:0.75rem; font-weight:700;">الدرس</span>
+          <span id="qDiffTag" style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">متوسط</span>
+        </div>
+        <div id="qText" style="font-size:1.02rem; font-weight:800; color:var(--navy-900); line-height:1.75;"></div>
+      </div>
+
+      <div id="qOptionsContainer"></div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+        <button class="btn btn-light" id="btnPrevQ" onclick="stepQuestion(-1)">السابق</button>
+        <button class="btn btn-green" id="btnNextQ" onclick="stepQuestion(1)">التالي</button>
+      </div>
+      <button class="btn btn-navy" style="margin-top:10px;" onclick="confirmFinishExam()">إنهاء وتسليم الاختبار</button>
+    </div>
+  </div>
+
+  <!-- 5. شاشة النتيجة (مطابقة للشاشة 5 في الصف العلوي) -->
+  <div id="viewResult" class="hidden">
+    <div class="navy-topbar">
+      <div style="width:34px;"></div>
+      <h1>النتيجة</h1>
+      <div style="width:34px;"></div>
+    </div>
+
+    <div class="page-body">
+      <div class="card" style="text-align:center; padding:22px 16px;">
+        <div style="width:52px; height:52px; border-radius:50%; background:var(--emerald-600); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:1.5rem; margin:0 auto 8px;">✓</div>
+        <h2 style="font-size:1.25rem; font-weight:900; color:var(--navy-900);">أحسنت!</h2>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">لقد أتممت الاختبار بنجاح</p>
+
+        <!-- حلقة التقدم الدائرية SVG -->
+        <div style="position:relative; width:146px; height:146px; margin:0 auto 18px;">
+          <svg width="146" height="146" viewBox="0 0 146 146">
+            <circle cx="73" cy="73" r="62" stroke="#e2e8f0" stroke-width="11" fill="none" />
+            <circle id="resRingCircle" cx="73" cy="73" r="62" stroke="#198754" stroke-width="11" fill="none"
+              stroke-linecap="round" stroke-dasharray="389.56" stroke-dashoffset="389.56"
+              transform="rotate(-90 73 73)" style="transition: stroke-dashoffset 0.8s ease;" />
+          </svg>
+          <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+            <div id="resPctText" style="font-size:1.65rem; font-weight:900; color:var(--navy-900);">0%</div>
+            <div id="resScoreText" style="font-size:0.82rem; font-weight:800; color:var(--emerald-600);">0 / 20</div>
+          </div>
+        </div>
+
+        <!-- 3 بطاقات إحصائية مطابقة للصورة -->
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px;">
+          <div style="background:#f8fafc; border:1px solid var(--border-light); border-radius:12px; padding:10px 6px;">
+            <div id="resCorrectNum" style="font-size:1.15rem; font-weight:900; color:var(--emerald-600);">0</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);">إجابات صحيحة</div>
+          </div>
+          <div style="background:#f8fafc; border:1px solid var(--border-light); border-radius:12px; padding:10px 6px;">
+            <div id="resWrongNum" style="font-size:1.15rem; font-weight:900; color:var(--danger);">0</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);">إجابات خاطئة</div>
+          </div>
+          <div style="background:#f8fafc; border:1px solid var(--border-light); border-radius:12px; padding:10px 6px;">
+            <div id="resTotalNum" style="font-size:1.15rem; font-weight:900; color:var(--navy-900);">20</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);">إجمالي الأسئلة</div>
+          </div>
+        </div>
+
+        <button class="btn btn-navy" style="margin-bottom:9px;" onclick="openResultDetails()">عرض التفاصيل</button>
+        <button class="btn btn-green" style="margin-bottom:9px;" onclick="openCurrentCertificate()">🎓 عرض وتنزيل شهادة الإنجاز</button>
+        <button class="btn btn-light" onclick="navTo('exams')">العودة إلى الاختبارات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. شاشة تفاصيل النتيجة: تبويب الملخص + تبويب الأسئلة المنسدلة (مطابقة للشاشة 4 في الصف السفلي) -->
+  <div id="viewResultDetails" class="hidden">
+    <div class="navy-topbar">
+      <button class="topbar-icon-btn" onclick="showOnly('viewResult')">→</button>
+      <h1>تفاصيل النتيجة</h1>
+      <div style="width:34px;"></div>
+    </div>
+
+    <div class="page-body">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div id="detExamTitle" style="font-weight:800; color:var(--navy-900); font-size:0.95rem;">عنوان الاختبار</div>
+          <div id="detExamDate" style="font-size:0.76rem; color:var(--text-muted);">التاريخ</div>
+        </div>
+        <div style="text-align:left;">
+          <div style="font-size:0.74rem; color:var(--text-muted);">الدرجة</div>
+          <div id="detExamScore" style="font-size:1.25rem; font-weight:900; color:var(--emerald-600);">20 / 20</div>
+        </div>
+      </div>
+
+      <div class="seg-tabs">
+        <button class="seg-tab-btn" id="tabSummaryBtn" onclick="switchDetailTab('summary')">الملخص</button>
+        <button class="seg-tab-btn active" id="tabQuestionsBtn" onclick="switchDetailTab('questions')">الأسئلة</button>
+      </div>
+
+      <div id="detailSummaryPane" class="card hidden" style="line-height:1.8; font-size:0.88rem;"></div>
+      <div id="detailQuestionsPane"></div>
+    </div>
+  </div>
+
+  <!-- 7. شاشة نتائجي + لوحة الشرف + الشهادات -->
+  <div id="viewResults" class="hidden">
+    <div class="navy-topbar">
+      <button class="topbar-icon-btn" onclick="navTo('home')">→</button>
+      <h1>نتائجي والشهادات</h1>
+      <div style="width:34px;"></div>
+    </div>
+
+    <div class="page-body">
+      <div class="seg-tabs">
+        <button class="seg-tab-btn active" id="subMyResBtn" onclick="switchResultsSub('my')">سجل نتائجي وشهاداتي</button>
+        <button class="seg-tab-btn" id="subRankBtn" onclick="switchResultsSub('rank')">لوحة شرف المتفوقين</button>
+      </div>
+
+      <div id="myResultsPane"></div>
+      <div id="rankListPane" class="card hidden"></div>
+
+      <div id="certCardBox" class="card hidden">
+        <div id="certPrintArea">
+          <canvas id="certCanvas" width="1414" height="1000" style="width:100%; border-radius:12px; border:2px solid var(--navy-900);"></canvas>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+          <button class="btn btn-green" onclick="downloadCertPNG()">⬇️ تنزيل صورة PNG</button>
+          <button class="btn btn-navy" onclick="window.print()">🖨️ طباعة A4 / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. شاشة الملف الشخصي -->
+  <div id="viewProfile" class="hidden">
+    <div class="navy-topbar">
+      <button class="topbar-icon-btn" onclick="navTo('home')">→</button>
+      <h1>الملف الشخصي</h1>
+      <div style="width:34px;"></div>
+    </div>
+    <div class="page-body">
+      <div class="card">
+        <h3 style="color:var(--navy-900); margin-bottom:8px;">بيانات التلميذ</h3>
+        <div id="profileSummaryBox" style="font-size:0.9rem; line-height:1.9; color:var(--text-main);"></div>
+        <button class="btn btn-navy" style="margin-top:14px;" onclick="openEditProfile()">✏️ تعديل الاسم أو القسم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. لوحة تحكم الأستاذ شارف زكرياء -->
+  <div id="viewAdmin" class="hidden">
+    <div class="navy-topbar">
+      <button class="topbar-icon-btn" onclick="navTo('home')">→</button>
+      <h1>لوحة تحكم الأستاذ</h1>
+      <button class="topbar-icon-btn" title="تصدير Excel" onclick="exportResultsCSV()">📥</button>
+    </div>
+
+    <div class="page-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:12px;">
+        <button class="btn btn-navy btn-sm" style="width:100%;" onclick="switchAdminTab('groups')">المجموعات</button>
+        <button class="btn btn-navy btn-sm" style="width:100%;" onclick="switchAdminTab('questions')">الأسئلة</button>
+        <button class="btn btn-navy btn-sm" style="width:100%;" onclick="switchAdminTab('results')">النتائج</button>
+      </div>
+
+      <div id="adminTabGroups">
+        <details class="card">
+          <summary style="cursor:pointer; font-weight:800; color:var(--navy-900);">➕ إضافة / تعديل مجموعة اختبار</summary>
+          <input type="text" id="admGId" placeholder="رمز المجموعة (مثال: G14)" style="margin-top:8px;" />
+          <input type="text" id="admGTitle" placeholder="عنوان المجموعة" style="margin-top:6px;" />
+          <input type="text" id="admGSub" placeholder="العنوان الفرعي (الوحدة / المذكرة)" style="margin-top:6px;" />
+          <input type="text" id="admGDesc" placeholder="وصف موجز" style="margin-top:6px;" />
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <select id="admGDiff"><option value="سهل">سهل</option><option value="متوسط" selected>متوسط</option><option value="متقدم">متقدم</option><option value="تحدي">تحدي</option></select>
+            <input type="number" id="admGDur" value="20" placeholder="المدة بالدقائق" />
+          </div>
+          <button class="btn btn-green" style="margin-top:8px;" onclick="adminSaveGroup()">حفظ المجموعة</button>
+        </details>
+        <div id="adminGroupsList"></div>
+      </div>
+
+      <div id="adminTabQuestions" class="hidden">
+        <details class="card">
+          <summary style="cursor:pointer; font-weight:800; color:var(--navy-900);">➕ إضافة / تعديل سؤال</summary>
+          <input type="text" id="admQId" placeholder="معرف السؤال (اتركه فارغاً للتوليد التلقائي)" style="margin-top:6px;" />
+          <select id="admQGroup" style="margin-top:6px;"></select>
+          <input type="text" id="admQLesson" placeholder="اسم الدرس (يظهر في قائمة الاختبار المخصص)" style="margin-top:6px;" />
+          <textarea id="admQText" rows="2" placeholder="نص السؤال..." style="margin-top:6px;"></textarea>
+          <input type="text" id="admOptA" placeholder="الاختيار أ (A)" style="margin-top:6px;" />
+          <input type="text" id="admOptB" placeholder="الاختيار ب (B)" style="margin-top:6px;" />
+          <input type="text" id="admOptC" placeholder="الاختيار ج (C)" style="margin-top:6px;" />
+          <input type="text" id="admOptD" placeholder="الاختيار د (D)" style="margin-top:6px;" />
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <select id="admQCorrect"><option value="A">الصحيحة: أ (A)</option><option value="B">الصحيحة: ب (B)</option><option value="C">الصحيحة: ج (C)</option><option value="D">الصحيحة: د (D)</option></select>
+            <select id="admQDiff"><option value="سهل">سهل</option><option value="متوسط" selected>متوسط</option><option value="تحليلي">تحليلي</option><option value="تطبيقي">تطبيقي</option><option value="أحكام وفوائد">أحكام وفوائد</option></select>
+          </div>
+          <textarea id="admQExp" rows="2" placeholder="التفسير العلمي والتربوي..." style="margin-top:6px;"></textarea>
+          <input type="text" id="admQRef" placeholder="المرجع (مثال: مذكرة 01 - ص 2)" style="margin-top:6px;" />
+          <button class="btn btn-green" style="margin-top:8px;" onclick="adminSaveQuestion()">حفظ السؤال</button>
+        </details>
+        <select id="admFilterGroup" onchange="renderAdminQuestions()" style="margin-bottom:8px;"></select>
+        <div id="adminQuestionsList"></div>
+      </div>
+
+      <div id="adminTabResults" class="hidden">
+        <div id="adminResultsList" class="card"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-sign">
+    إعداد وإشراف: <strong>الأستاذ شارف زكرياء</strong> • ثانوية الشهيد محمد الطاهر قدوري – عين التوتة
+  </div>
+</div>
+
+<!-- شريط التنقل السفلي المطابق للصورة -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="navHome" onclick="navTo('home')"><span class="ico">🏠</span><span>الرئيسية</span></button>
+  <button class="nav-btn" id="navExams" onclick="navTo('exams')"><span class="ico">📝</span><span>الاختبارات</span></button>
+  <button class="nav-btn" id="navResults" onclick="navTo('results')"><span class="ico">📊</span><span>نتائجي</span></button>
+  <button class="nav-btn" id="navProfile" onclick="navTo('profile')"><span class="ico">👤</span><span>الملف الشخصي</span></button>
+  <button class="nav-btn hidden" id="navAdmin" onclick="navTo('admin')"><span class="ico">🛡️</span><span>الأستاذ</span></button>
+</nav>
+
+<script>
+  // ضع رابط Web App URL الجديد هنا
+  const WEB_APP_URL = "ضع_رابط_WEB_APP_URL_الجديد_هنا";
+
+  const tg = window.Telegram ? window.Telegram.WebApp : null;
+  if (tg) { tg.ready(); tg.expand(); }
+
+  let userId = "guest_student";
+  let tgName = "";
+  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+    userId = String(tg.initDataUnsafe.user.id);
+    tgName = [tg.initDataUnsafe.user.first_name, tg.initDataUnsafe.user.last_name].filter(Boolean).join(" ");
+  }
+
+  let state = {
+    isTeacher: false,
+    profile: null,
+    groups: [],
+    availableLessons: [],
+    selectedLessons: {},
+    stats: null,
+    leaderboard: [],
+    examSession: null,
+    currentIdx: 0,
+    answers: {},
+    timerId: null,
+    secondsLeft: 0,
+    lastResult: null,
+    activeCert: null,
+    adminData: null
+  };
+
+  const ARABIC_LETTERS = { A: "أ", B: "ب", C: "ج", D: "د" };
+  const GROUP_ICONS = ["📖", "⚖️", "🕌", "🧠", "🧭", "🛡️", "🤝", "🌿", "🏆", "🎯", "📜", "🔍", "🎓"];
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    try {
+      const res = await fetch(`${WEB_APP_URL}?action=bootstrap&userId=${encodeURIComponent(userId)}`);
+      const data = await res.json();
+      if (data.status !== "ok") throw new Error(data.message);
+      applyBootstrap(data);
+    } catch (err) {
+      document.getElementById("viewLoading").innerHTML = `❌ تعذر الاتصال بالخادم:<br/><small>${err.message}</small>`;
+    }
+  });
+
+  function applyBootstrap(data) {
+    state.isTeacher = data.isTeacher;
+    state.profile = data.studentProfile;
+    state.groups = data.groups || [];
+    state.availableLessons = data.availableLessons || [];
+    state.stats = data.studentStats;
+    state.leaderboard = data.leaderboard || [];
+
+    if (state.isTeacher) {
+      document.getElementById("navAdmin").classList.remove("hidden");
+    }
+
+    if (!state.profile && !state.isTeacher) {
+      if (tgName) document.getElementById("inpFullName").value = tgName;
+      showOnly("viewOnboarding");
+      return;
+    }
+
+    navTo("home");
+  }
+
+  function showOnly(viewId) {
+    ["viewLoading", "viewOnboarding", "viewHome", "viewExams", "viewExam", "viewResult", "viewResultDetails", "viewResults", "viewProfile", "viewAdmin"]
+      .forEach(id => document.getElementById(id).classList.add("hidden"));
+    document.getElementById(viewId).classList.remove("hidden");
+    window.scrollTo(0, 0);
+  }
+
+  function navTo(tab) {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    if (tab === "home") {
+      document.getElementById("navHome").classList.add("active");
+      renderHome();
+      showOnly("viewHome");
+    } else if (tab === "exams") {
+      document.getElementById("navExams").classList.add("active");
+      renderExamsHub();
+      showOnly("viewExams");
+    } else if (tab === "results") {
+      document.getElementById("navResults").classList.add("active");
+      renderResultsHub();
+      showOnly("viewResults");
+    } else if (tab === "profile") {
+      document.getElementById("navProfile").classList.add("active");
+      renderProfileView();
+      showOnly("viewProfile");
+    } else if (tab === "admin" && state.isTeacher) {
+      document.getElementById("navAdmin").classList.add("active");
+      loadAdminDashboard();
+    }
+  }
+
+  function selectLoginRole(role) {
+    if (role === "teacher") {
+      document.getElementById("roleTeacherBtn").className = "btn btn-navy btn-sm";
+      document.getElementById("roleStudentBtn").className = "btn btn-light btn-sm";
+      document.getElementById("studentLoginFields").classList.add("hidden");
+      document.getElementById("teacherLoginInfo").classList.remove("hidden");
+    } else {
+      document.getElementById("roleStudentBtn").className = "btn btn-navy btn-sm";
+      document.getElementById("roleTeacherBtn").className = "btn btn-light btn-sm";
+      document.getElementById("teacherLoginInfo").classList.add("hidden");
+      document.getElementById("studentLoginFields").classList.remove("hidden");
+    }
+  }
+
+  function enterAsTeacher() {
+    if (!state.isTeacher) {
+      alert("هذا الخيار مخصص لحساب الأستاذ شارف زكرياء فقط.");
+      selectLoginRole("student");
+      return;
+    }
+    navTo("admin");
+  }
+
+  function openEditProfile() {
+    if (state.profile) {
+      document.getElementById("inpFullName").value = state.profile.fullName;
+      document.getElementById("inpClassGroup").value = state.profile.classGroup;
+      document.getElementById("inpSchool").value = state.profile.school;
+    }
+    selectLoginRole("student");
+    showOnly("viewOnboarding");
+  }
+
+  async function submitProfile() {
+    const fullName = document.getElementById("inpFullName").value.trim();
+    const classGroup = document.getElementById("inpClassGroup").value;
+    const school = document.getElementById("inpSchool").value.trim();
+    if (!fullName) { alert("يرجى كتابة الاسم واللقب."); return; }
+
+    showOnly("viewLoading");
+    const res = await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "save_profile", userId, fullName, classGroup, school })
+    });
+    const out = await res.json();
+    if (out.status === "ok") {
+      state.profile = out.profile;
+      navTo("home");
+    }
+  }
+
+  // =========================================================================
+  // الشاشة الرئيسية: نظرة عامة + آخر الاختبارات
+  // =========================================================================
+  function renderHome() {
+    const p = state.profile || { fullName: "الأستاذ شارف زكرياء", classGroup: "إشراف عام", school: "ثانوية الشهيد محمد الطاهر قدوري" };
+    document.getElementById("homeStudentName").textContent = p.fullName;
+    document.getElementById("homeStudentMeta").textContent = `${p.classGroup} • ${p.school}`;
+
+    if (state.stats) {
+      document.getElementById("stAvailable").textContent = state.stats.availableGroupsCount;
+      document.getElementById("stCompleted").textContent = state.stats.completedExams;
+      document.getElementById("stAvgPct").textContent = state.stats.averagePercent + "%";
+      document.getElementById("stRank").textContent = state.stats.rank;
+
+      const listBox = document.getElementById("homeRecentList");
+      const recents = (state.stats.recentResults || []).slice(0, 4);
+      if (!recents.length) {
+        listBox.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); font-size:0.86rem;">لم تنجز أي اختبار بعد. اضغط على «الاختبارات» للبدء!</div>`;
+      } else {
+        listBox.innerHTML = recents.map(r => `
+          <div class="card" style="display:flex; align-items:center; justify-content:space-between; padding:13px 14px; margin-bottom:10px;">
+            <div>
+              <div style="font-weight:800; color:var(--navy-900); font-size:0.9rem;">${r.groupTitle}</div>
+              <div style="font-size:0.78rem; color:var(--emerald-600); font-weight:700;">الدرجة: ${r.score20}/20 (${r.percent}%)</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);">${r.dateStr}</div>
+            </div>
+            <div style="width:32px; height:32px; border-radius:50%; background:var(--emerald-600); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900;">✓</div>
+          </div>
+        `).join("");
+      }
+    }
+  }
+
+  // =========================================================================
+  // شاشة مجموعات الاختبار + الاختبار المخصص حسب اختيار الدروس
+  // =========================================================================
+  function renderExamsHub() {
+    // 1. قائمة الدروس للاختبار المخصص
+    const lessonsBox = document.getElementById("customLessonsContainer");
+    if (!state.availableLessons.length) {
+      lessonsBox.innerHTML = `<div style="font-size:0.82rem; color:var(--text-muted);">لا توجد دروس منشورة بعد.</div>`;
+    } else {
+      lessonsBox.innerHTML = state.availableLessons.map((item, idx) => {
+        const isChecked = !!state.selectedLessons[item.lesson];
+        return `
+          <label class="lesson-check-item ${isChecked ? "checked" : ""}" style="margin:0 0 8px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleCustomLesson(${idx}, this.checked)" />
+              <span style="font-weight:700; font-size:0.86rem; color:var(--navy-900);">${item.lesson}</span>
+            </div>
+            <span style="font-size:0.74rem; color:var(--text-muted);">${item.count} سؤال</span>
+          </label>
+        `;
+      }).join("");
+    }
+    updateCustomBadge();
+
+    // 2. بطاقات مجموعات الاختبار (المجموعة الأولى، الثانية...)
+    const groupsBox = document.getElementById("groupsListContainer");
+    groupsBox.innerHTML = state.groups.map((g, idx) => `
+      <div class="group-item-card">
+        <div class="group-thumb">${GROUP_ICONS[idx % GROUP_ICONS.length]}</div>
+        <div style="flex:1;">
+          <div style="font-weight:800; color:var(--navy-900); font-size:0.93rem;">${g.title}</div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin:2px 0 6px;">${g.subtitle}</div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:0.75rem; color:var(--navy-900); font-weight:700;">${g.questionCount} سؤال • ${g.durationMin} دقيقة</span>
+            <button class="btn btn-green btn-sm" onclick="startGroupExam('${g.groupId}')">ابدأ الاختبار</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function toggleCustomLesson(idx, checked) {
+    const lessonName = state.availableLessons[idx].lesson;
+    if (checked) state.selectedLessons[lessonName] = true;
+    else delete state.selectedLessons[lessonName];
+    renderExamsHub();
+  }
+
+  function updateCustomBadge() {
+    const count = Object.keys(state.selectedLessons).length;
+    document.getElementById("customCountBadge").textContent =
+      count === 0 ? "0 دروس محددة" : (count === 1 ? "درس واحد محدد" : (count === 2 ? "درسان محددان" : `${count} دروس محددة`));
+  }
+
+  async function launchCustomExam() {
+    const chosenLessons = Object.keys(state.selectedLessons);
+    if (!chosenLessons.length) {
+      alert("يرجى تعليم درس واحد على الأقل (درس أو درسين أو أكثر) لبدء الاختبار المخصص.");
+      return;
+    }
+
+    showOnly("viewLoading");
+    const res = await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "start_custom_exam",
+        userId,
+        lessons: chosenLessons,
+        questionCount: 20
+      })
+    });
+    const data = await res.json();
+    if (data.status !== "ok") {
+      alert(data.message);
+      navTo("exams");
+      return;
+    }
+    beginExamSession(data, false);
+  }
+
+  async function startGroupExam(groupId) {
+    showOnly("viewLoading");
+    const res = await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "start_exam", userId, groupId })
+    });
+    const data = await res.json();
+    if (data.status !== "ok") {
+      alert(data.message);
+      navTo("exams");
+      return;
+    }
+    beginExamSession(data, true);
+  }
+
+  function beginExamSession(data, useLocalSave) {
+    state.examSession = data;
+    state.currentIdx = 0;
+
+    if (useLocalSave) {
+      const savedRaw = localStorage.getItem(`autosave_${userId}_${data.group.groupId}`);
+      state.answers = savedRaw ? JSON.parse(savedRaw) : {};
+    } else {
+      state.answers = {};
+    }
+
+    document.getElementById("examTopTitle").textContent = data.group.title;
+    state.secondsLeft = data.group.durationMin * 60;
+    renderCurrentQuestion();
+    showOnly("viewExam");
+    startExamTimer();
+  }
+
+  // =========================================================================
+  // شاشة أداء الاختبار
+  // =========================================================================
+  function renderCurrentQuestion() {
+    const qs = state.examSession.questions;
+    const q = qs[state.currentIdx];
+    const total = qs.length;
+
+    document.getElementById("hudCounter").textContent = `السؤال ${state.currentIdx + 1} / ${total}`;
+    document.getElementById("examProgressFill").style.width = `${Math.round(((state.currentIdx + 1) / total) * 100)}%`;
+    document.getElementById("qLessonTag").textContent = q.lesson;
+    document.getElementById("qDiffTag").textContent = q.difficulty;
+    document.getElementById("qText").textContent = q.question;
+
+    const chosen = state.answers[q.id] || "";
+    document.getElementById("qOptionsContainer").innerHTML = ["A", "B", "C", "D"].map(letter => `
+      <button class="opt-row ${chosen === letter ? "selected" : ""}" onclick="chooseAnswer('${q.id}', '${letter}')">
+        <div style="display:flex; align-items:center; gap:11px;">
+          <span class="letter-box">${ARABIC_LETTERS[letter]}</span>
+          <span>${q.options[letter]}</span>
+        </div>
+        ${chosen === letter ? `<span style="font-weight:900;">✓</span>` : ""}
+      </button>
+    `).join("");
+
+    document.getElementById("btnPrevQ").disabled = (state.currentIdx === 0);
+    document.getElementById("btnNextQ").disabled = (state.currentIdx === total - 1);
+  }
+
+  function chooseAnswer(qId, letter) {
+    state.answers[qId] = letter;
+    if (state.examSession.group.groupId !== "CUSTOM") {
+      localStorage.setItem(`autosave_${userId}_${state.examSession.group.groupId}`, JSON.stringify(state.answers));
+    }
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+    renderCurrentQuestion();
+  }
+
+  function stepQuestion(delta) {
+    const next = state.currentIdx + delta;
+    if (next >= 0 && next < state.examSession.questions.length) {
+      state.currentIdx = next;
+      renderCurrentQuestion();
+    }
+  }
+
+  function startExamTimer() {
+    clearInterval(state.timerId);
+    updateTimerDisplay();
+    state.timerId = setInterval(() => {
+      state.secondsLeft--;
+      updateTimerDisplay();
+      if (state.secondsLeft <= 0) {
+        clearInterval(state.timerId);
+        alert("⏰ انتهى الوقت! سيتم تسليم إجاباتك تلقائياً.");
+        submitExamNow();
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const sec = Math.max(0, state.secondsLeft);
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    document.getElementById("hudTimer").textContent =
+      `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    document.getElementById("hudTimerBox").classList.toggle("low", sec <= 60);
+  }
+
+  function cancelExamPrompt() {
+    if (confirm("هل تريد الخروج من الاختبار؟")) {
+      clearInterval(state.timerId);
+      navTo("exams");
+    }
+  }
+
+  function confirmFinishExam() {
+    const total = state.examSession.questions.length;
+    const done = Object.keys(state.answers).length;
+    if (done < total && !confirm(`أجبت على ${done} من ${total} سؤالاً. هل تؤكد تسليم الاختبار الآن؟`)) return;
+    clearInterval(state.timerId);
+    submitExamNow();
+  }
+
+  async function submitExamNow() {
+    showOnly("viewLoading");
+    const p = state.profile || { fullName: "الأستاذ شارف زكرياء", classGroup: "إشراف" };
+    const elapsed = (state.examSession.group.durationMin * 60) - Math.max(0, state.secondsLeft);
+    const qIds = state.examSession.questions.map(q => q.id);
+
+    const res = await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "submit_exam",
+        userId,
+        groupId: state.examSession.group.groupId,
+        customTitle: state.examSession.group.title,
+        questionIds: qIds,
+        fullName: p.fullName,
+        classGroup: p.classGroup,
+        durationSec: elapsed,
+        sessionToken: state.examSession.sessionToken,
+        answers: state.answers
+      })
+    });
+    const out = await res.json();
+    if (out.status !== "ok") {
+      alert(out.message);
+      navTo("home");
+      return;
+    }
+
+    if (state.examSession.group.groupId !== "CUSTOM") {
+      localStorage.removeItem(`autosave_${userId}_${state.examSession.group.groupId}`);
+    }
+    if (out.bootstrap) {
+      state.groups = out.bootstrap.groups || [];
+      state.availableLessons = out.bootstrap.availableLessons || [];
+      state.stats = out.bootstrap.studentStats;
+      state.leaderboard = out.bootstrap.leaderboard || [];
+    }
+
+    state.lastResult = out.result;
+    renderResultScreen(out.result);
+    showOnly("viewResult");
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+  }
+
+  // =========================================================================
+  // شاشة النتيجة + شاشة تفاصيل النتيجة
+  // =========================================================================
+  function renderResultScreen(r) {
+    document.getElementById("resPctText").textContent = r.percent + "%";
+    document.getElementById("resScoreText").textContent = `${r.score20} / 20`;
+    document.getElementById("resCorrectNum").textContent = r.correctCount;
+    document.getElementById("resWrongNum").textContent = r.wrongCount;
+    document.getElementById("resTotalNum").textContent = r.totalQuestions;
+
+    const circumference = 389.56;
+    const offset = circumference - (r.percent / 100) * circumference;
+    setTimeout(() => {
+      document.getElementById("resRingCircle").style.strokeDashoffset = offset;
+    }, 60);
+  }
+
+  function openResultDetails() {
+    const r = state.lastResult;
+    if (!r) return;
+
+    document.getElementById("detExamTitle").textContent = r.groupTitle;
+    document.getElementById("detExamDate").textContent = r.dateStr;
+    document.getElementById("detExamScore").textContent = `${r.score20} / 20 (${r.percent}%)`;
+
+    let sumHTML = `<div style="margin-bottom:8px;"><strong>رقم الشهادة:</strong> ${r.certId} • <strong>المدة:</strong> ${r.durationSec} ثانية</div>`;
+    if (r.strengths.length) {
+      sumHTML += `<div style="color:var(--emerald-600); margin-bottom:6px;">✅ <strong>نقاط القوة:</strong> ${r.strengths.map(s => `${s.lesson} (${s.percent}%)`).join("، ")}</div>`;
+    }
+    if (r.weaknesses.length) {
+      sumHTML += `<div style="color:#b45309;">📌 <strong>دروس تحتاج لمراجعة:</strong> ${r.weaknesses.map(w => `${w.lesson} (${w.percent}%)`).join("، ")}</div>`;
+    }
+    document.getElementById("detailSummaryPane").innerHTML = sumHTML;
+
+    document.getElementById("detailQuestionsPane").innerHTML = r.review.map((item, idx) => {
+      const chosenTxt = ARABIC_LETTERS[item.chosen] ? `${ARABIC_LETTERS[item.chosen]} - ${item.options[item.chosen]}` : item.chosen;
+      const correctTxt = `${ARABIC_LETTERS[item.correct]} - ${item.options[item.correct]}`;
+      return `
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAccBody(${idx})">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="width:24px; height:24px; border-radius:50%; background:${item.isCorrect ? "var(--emerald-600)" : "var(--danger)"}; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:0.75rem;">
+                ${item.isCorrect ? "✓" : "✕"}
+              </span>
+              <span>السؤال ${idx + 1}</span>
+            </div>
+            <span style="color:var(--text-muted); font-size:0.8rem;">عرض ⌄</span>
+          </div>
+          <div class="acc-body ${idx === 0 ? "" : "hidden"}" id="accBody_${idx}">
+            <div style="font-weight:800; color:var(--navy-900); margin-bottom:6px;">${item.question}</div>
+            <div style="color:${item.isCorrect ? "var(--emerald-600)" : "var(--danger)"};"><strong>إجابتك:</strong> ${chosenTxt}</div>
+            ${!item.isCorrect ? `<div style="color:var(--emerald-600);"><strong>الإجابة الصحيحة:</strong> ${correctTxt}</div>` : ""}
+            <div style="margin-top:6px; padding:8px 10px; background:#ffffff; border-radius:9px; border:1px solid var(--border-light);">
+              💡 <strong>التفسير:</strong> ${item.explanation}
+              <div style="font-size:0.74rem; color:var(--text-muted); margin-top:3px;">📖 ${item.lesson} (${item.reference})</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    switchDetailTab("questions");
+    showOnly("viewResultDetails");
+  }
+
+  function toggleAccBody(idx) {
+    document.getElementById(`accBody_${idx}`).classList.toggle("hidden");
+  }
+
+  function switchDetailTab(tab) {
+    if (tab === "summary") {
+      document.getElementById("tabSummaryBtn").classList.add("active");
+      document.getElementById("tabQuestionsBtn").classList.remove("active");
+      document.getElementById("detailSummaryPane").classList.remove("hidden");
+      document.getElementById("detailQuestionsPane").classList.add("hidden");
+    } else {
+      document.getElementById("tabQuestionsBtn").classList.add("active");
+      document.getElementById("tabSummaryBtn").classList.remove("active");
+      document.getElementById("detailQuestionsPane").classList.remove("hidden");
+      document.getElementById("detailSummaryPane").classList.add("hidden");
+    }
+  }
+
+  // =========================================================================
+  // شاشة نتائجي + لوحة الشرف + الشهادات
+  // =========================================================================
+  function renderResultsHub() {
+    const certs = (state.stats && state.stats.certificates) ? state.stats.certificates : [];
+    const myBox = document.getElementById("myResultsPane");
+    if (!certs.length) {
+      myBox.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">لا توجد نتائج مسجلة بعد.</div>`;
+    } else {
+      myBox.innerHTML = certs.map((c, idx) => `
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; padding:13px 14px; margin-bottom:10px;">
+          <div>
+            <div style="font-weight:800; color:var(--navy-900); font-size:0.9rem;">${c.groupTitle}</div>
+            <div style="font-size:0.76rem; color:var(--emerald-600); font-weight:700;">العلامة: ${c.score20}/20 (${c.percent}%) • ${c.dateStr}</div>
+          </div>
+          <button class="btn btn-green btn-sm" onclick="openCertByIndex(${idx})">🎓 الشهادة</button>
+        </div>
+      `).join("");
+    }
+
+    const rankBox = document.getElementById("rankListPane");
+    const medals = ["🥇", "🥈", "🥉"];
+    rankBox.innerHTML = state.leaderboard.length ? state.leaderboard.map((st, idx) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border-light);">
+        <div>
+          <strong style="color:var(--navy-900);">${medals[idx] || `#${idx + 1}`} ${st.displayName}</strong>
+          <div style="font-size:0.75rem; color:var(--text-muted);">أنجز ${st.completedCount} اختبار • المعدل: ${st.averageScore}/20</div>
+        </div>
+        <div style="text-align:left;">
+          <div style="font-weight:900; color:var(--emerald-600);">${st.totalPoints} نقطة</div>
+          <div style="font-size:0.7rem; color:var(--text-muted);">${st.maskedId}</div>
+        </div>
+      </div>
+    `).join("") : "<p style='color:var(--text-muted);'>لا توجد نتائج في الترتيب بعد.</p>";
+  }
+
+  function switchResultsSub(sub) {
+    if (sub === "my") {
+      document.getElementById("subMyResBtn").classList.add("active");
+      document.getElementById("subRankBtn").classList.remove("active");
+      document.getElementById("myResultsPane").classList.remove("hidden");
+      document.getElementById("rankListPane").classList.add("hidden");
+    } else {
+      document.getElementById("subRankBtn").classList.add("active");
+      document.getElementById("subMyResBtn").classList.remove("active");
+      document.getElementById("rankListPane").classList.remove("hidden");
+      document.getElementById("myResultsPane").classList.add("hidden");
+    }
+  }
+
+  function renderProfileView() {
+    const p = state.profile || { fullName: "الأستاذ شارف زكرياء", classGroup: "إشراف عام", school: "ثانوية الشهيد محمد الطاهر قدوري" };
+    document.getElementById("profileSummaryBox").innerHTML = `
+      <div><strong>الاسم واللقب:</strong> ${p.fullName}</div>
+      <div><strong>القسم / الشعبة:</strong> ${p.classGroup}</div>
+      <div><strong>المؤسسة التعليمية:</strong> ${p.school}</div>
+      <div><strong>المعرف الرقمي:</strong> ${userId}</div>
+    `;
+  }
+
+  // =========================================================================
+  // الشهادة الإلكترونية
+  // =========================================================================
+  function openCurrentCertificate() {
+    if (!state.lastResult) return;
+    navTo("results");
+    generateCertificateCanvas(state.lastResult);
+  }
+
+  function openCertByIndex(idx) {
+    const c = state.stats.certificates[idx];
+    const p = state.profile || { fullName: "التلميذ", classGroup: "" };
+    generateCertificateCanvas({
+      certId: c.certId,
+      fullName: p.fullName,
+      classGroup: p.classGroup,
+      groupTitle: c.groupTitle,
+      score20: c.score20,
+      dateStr: c.dateStr
+    });
+  }
+
+  function generateCertificateCanvas(cert) {
+    state.activeCert = cert;
+    document.getElementById("certCardBox").classList.remove("hidden");
+    const canvas = document.getElementById("certCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "#0f2a4a";
+    ctx.lineWidth = 22;
+    ctx.strokeRect(28, 28, W - 56, H - 56);
+
+    ctx.strokeStyle = "#198754";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(52, 52, W - 104, H - 104);
+
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "#0f2a4a";
+    ctx.font = "bold 26px Cairo, sans-serif";
+    ctx.fillText("الجمهورية الجزائرية الديمقراطية الشعبية", W / 2, 118);
+
+    ctx.font = "bold 23px Cairo, sans-serif";
+    ctx.fillStyle = "#198754";
+    ctx.fillText("ثانوية الشهيد محمد الطاهر قدوري — عين التوتة – ولاية باتنة", W / 2, 158);
+
+    ctx.font = "bold 20px Cairo, sans-serif";
+    ctx.fillStyle = "#64748b";
+    ctx.fillText("منصة الأستاذ شارف زكرياء • العلوم الإسلامية – بكالوريا 2027", W / 2, 194);
+
+    ctx.fillStyle = "#0f2a4a";
+    ctx.font = "bold 54px Amiri, serif";
+    ctx.fillText("شهادة مشاركة وإنجاز", W / 2, 275);
+
+    ctx.strokeStyle = "#198754";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 220, 298);
+    ctx.lineTo(W / 2 + 220, 298);
+    ctx.stroke();
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "600 26px Cairo, sans-serif";
+    ctx.fillText("تُمنح هذه الشهادة للتلميذ(ة):", W / 2, 355);
+
+    ctx.fillStyle = "#0f2a4a";
+    ctx.font = "bold 46px Cairo, sans-serif";
+    ctx.fillText(cert.fullName, W / 2, 418);
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "600 23px Cairo, sans-serif";
+    ctx.fillText("تقديرًا لمشاركته(ا) في الاختبارات الإلكترونية التفاعلية لمادة العلوم الإسلامية،", W / 2, 478);
+    ctx.fillText("وحرصه(ا) على التعلم والمراجعة والتحصيل العلمي.", W / 2, 514);
+
+    ctx.fillStyle = "#f2f5f9";
+    ctx.fillRect(180, 550, W - 360, 150);
+    ctx.strokeStyle = "#198754";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(180, 550, W - 360, 150);
+
+    ctx.fillStyle = "#0f2a4a";
+    ctx.font = "bold 25px Cairo, sans-serif";
+    ctx.fillText(`الاختبار: ${cert.groupTitle}`, W / 2, 600);
+
+    ctx.fillStyle = "#198754";
+    ctx.font = "bold 32px Cairo, sans-serif";
+    ctx.fillText(`العلامة المحققة: ${cert.score20} / 20`, W / 2, 648);
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "600 20px Cairo, sans-serif";
+    ctx.fillText(`تاريخ الإنجاز: ${cert.dateStr}   |   رقم الشهادة: ${cert.certId}`, W / 2, 684);
+
+    ctx.fillStyle = "#0f2a4a";
+    ctx.font = "bold 24px Cairo, sans-serif";
+    ctx.fillText("إعداد وإشراف:", W / 2, 765);
+    ctx.fillStyle = "#198754";
+    ctx.font = "bold 28px Cairo, sans-serif";
+    ctx.fillText("الأستاذ شارف زكرياء", W / 2, 804);
+    ctx.fillStyle = "#334155";
+    ctx.font = "600 21px Cairo, sans-serif";
+    ctx.fillText("ثانوية الشهيد محمد الطاهر قدوري", W / 2, 838);
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "600 17px Cairo, sans-serif";
+    ctx.fillText("تنبيه: هذه شهادة مشاركة وإنجاز تشجيعية إلكترونية صادرة عن المنصة التعليمية، وليست شهادة رسمية صادرة عن وزارة التربية الوطنية.", W / 2, 912);
+
+    document.getElementById("certCardBox").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function downloadCertPNG() {
+    const canvas = document.getElementById("certCanvas");
+    const link = document.createElement("a");
+    link.download = `${state.activeCert ? state.activeCert.certId : "Certificate_2027"}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  // =========================================================================
+  // لوحة تحكم الأستاذ
+  // =========================================================================
+  async function loadAdminDashboard() {
+    showOnly("viewLoading");
+    const res = await fetch(`${WEB_APP_URL}?action=admin_data&userId=${encodeURIComponent(userId)}`);
+    const data = await res.json();
+    if (data.status !== "ok") { alert(data.message); navTo("home"); return; }
+    state.adminData = data;
+    renderAdminGroups();
+    populateAdminGroupSelects();
+    renderAdminQuestions();
+    renderAdminResults();
+    showOnly("viewAdmin");
+  }
+
+  function switchAdminTab(tab) {
+    ["adminTabGroups", "adminTabQuestions", "adminTabResults"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    if (tab === "groups") document.getElementById("adminTabGroups").classList.remove("hidden");
+    if (tab === "questions") document.getElementById("adminTabQuestions").classList.remove("hidden");
+    if (tab === "results") document.getElementById("adminTabResults").classList.remove("hidden");
+  }
+
+  function renderAdminGroups() {
+    document.getElementById("adminGroupsList").innerHTML = state.adminData.groups.map(g => `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--navy-900); font-size:0.9rem;">${g.groupId} — ${g.title}</strong>
+          <span style="background:var(--blue-soft); color:var(--navy-900); padding:2px 8px; border-radius:8px; font-size:0.75rem; font-weight:700;">${g.questionCount}/20</span>
+        </div>
+        <div style="font-size:0.76rem; color:var(--text-muted); margin:4px 0 8px;">${g.subtitle} • ${g.durationMin} دقيقة</div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm ${g.isPublished ? "btn-green" : "btn-light"}" onclick="adminToggleGroup('${g.groupId}', 'isPublished', ${!g.isPublished})">
+            ${g.isPublished ? "🟢 منشور" : "⚪ مخفي (نشر)"}
+          </button>
+          <button class="btn btn-sm ${g.isOpen ? "btn-navy" : "btn-light"}" onclick="adminToggleGroup('${g.groupId}', 'isOpen', ${!g.isOpen})">
+            ${g.isOpen ? "🔓 مفتوح" : "🔒 مغلق"}
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function adminSaveGroup() {
+    const group = {
+      groupId: document.getElementById("admGId").value.trim(),
+      title: document.getElementById("admGTitle").value.trim(),
+      subtitle: document.getElementById("admGSub").value.trim(),
+      description: document.getElementById("admGDesc").value.trim(),
+      difficulty: document.getElementById("admGDiff").value,
+      durationMin: document.getElementById("admGDur").value
+    };
+    const res = await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "admin_save_group", userId, group })
+    });
+    const out = await res.json();
+    alert(out.message);
+    loadAdminDashboard();
+  }
+
+  async function adminToggleGroup(groupId, field, value) {
+    const res = await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "admin_toggle_group", userId, groupId, field, value })
+    });
+    const out = await res.json();
+    if (out.status !== "ok") alert(out.message);
+    loadAdminDashboard();
+  }
+
+  function populateAdminGroupSelects() {
+    const opts = state.adminData.groups.map(g => `<option value="${g.groupId}">${g.groupId} — ${g.title}</option>`).join("");
+    document.getElementById("admQGroup").innerHTML = opts;
+    document.getElementById("admFilterGroup").innerHTML = opts;
+  }
+
+  function renderAdminQuestions() {
+    const gid = document.getElementById("admFilterGroup").value;
+    const list = state.adminData.questions.filter(q => q.groupId === gid);
+    document.getElementById("adminQuestionsList").innerHTML = list.map((q, i) => `
+      <div class="card" style="font-size:0.84rem;">
+        <div><strong>${i + 1}. [${q.id}]</strong> ${q.question}</div>
+        <div style="color:var(--emerald-600); margin-top:4px; font-weight:700;">✓ الصحيحة: ${ARABIC_LETTERS[q.correct]} (${q["option" + q.correct]})</div>
+        <div style="margin-top:8px;">
+          <button class="btn btn-light btn-sm" onclick="adminDeleteQuestion('${q.id}')">🗑️ حذف</button>
+        </div>
+      </div>
+    `).join("") || "<p style='color:var(--text-muted);'>لا توجد أسئلة في هذه المجموعة بعد.</p>";
+  }
+
+  async function adminSaveQuestion() {
+    const question = {
+      id: document.getElementById("admQId").value.trim(),
+      groupId: document.getElementById("admQGroup").value,
+      lesson: document.getElementById("admQLesson").value.trim(),
+      question: document.getElementById("admQText").value.trim(),
+      optionA: document.getElementById("admOptA").value.trim(),
+      optionB: document.getElementById("admOptB").value.trim(),
+      optionC: document.getElementById("admOptC").value.trim(),
+      optionD: document.getElementById("admOptD").value.trim(),
+      correct: document.getElementById("admQCorrect").value,
+      difficulty: document.getElementById("admQDiff").value,
+      explanation: document.getElementById("admQExp").value.trim(),
+      reference: document.getElementById("admQRef").value.trim()
+    };
+    const res = await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "admin_save_question", userId, question })
+    });
+    const out = await res.json();
+    alert(out.message);
+    loadAdminDashboard();
+  }
+
+  async function adminDeleteQuestion(questionId) {
+    if (!confirm("تأكيد حذف السؤال؟")) return;
+    await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "admin_delete_question", userId, questionId })
+    });
+    loadAdminDashboard();
+  }
+
+  function renderAdminResults() {
+    document.getElementById("adminResultsList").innerHTML = state.adminData.results.map(r => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border-light); font-size:0.82rem;">
+        <div>
+          <strong style="color:var(--navy-900);">${r.studentInfo}</strong>
+          <div style="color:var(--text-muted);">${r.groupTitle} • ${r.dateStr}</div>
+        </div>
+        <div style="text-align:left;">
+          <strong style="color:var(--emerald-600);">${r.score20}/20</strong>
+          <div><button class="btn btn-light btn-sm" style="padding:3px 7px; font-size:0.72rem;" onclick="reissueStudentCert('${r.certId}')">🎓 الشهادة</button></div>
+        </div>
+      </div>
+    `).join("") || "<p>لا توجد نتائج بعد.</p>";
+  }
+
+  async function reissueStudentCert(certId) {
+    const res = await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "admin_reissue_cert", userId, certId })
+    });
+    const out = await res.json();
+    if (out.status === "ok") {
+      navTo("results");
+      generateCertificateCanvas(out.cert);
+    }
+  }
+
+  function exportResultsCSV() {
+    if (!state.adminData || !state.adminData.results.length) { alert("لا توجد نتائج للتصدير."); return; }
+    const headers = ["رقم الشهادة", "معرف تيليغرام", "التاريخ", "التلميذ والقسم", "المجموعة", "العلامة / 20", "الإجابات الصحيحة", "المدة (ث)"];
+    const rows = state.adminData.results.map(r => [r.certId, r.userId, r.dateStr, r.studentInfo, r.groupTitle, r.score20, r.correctCount, r.durationSec]);
+    const csvContent = "\uFEFF" + [headers, ...rows].map(e => e.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "نتائج_بكالوريا_علوم_إسلامية_2027.csv";
+    link.click();
+  }
+</script>
+</body>
+</html>

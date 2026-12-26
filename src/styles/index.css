@@ -1,0 +1,242 @@
+@import './tokens.css';
+@import './glassmorphism.css';
+@import './islamic-patterns.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  direction: rtl;
+  font-family: 'IBM Plex Sans Arabic', 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-page);
+  background-image: var(--bg-page-gradient);
+  color: var(--text-primary);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  transition: background-color 0.28s ease, color 0.22s ease;
+}
+
+h1,
+h2,
+h3,
+h4,
+button,
+.font-display {
+  font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+}
+
+.font-question {
+  font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+}
+
+.font-quran {
+  font-family: 'Amiri', serif;
+  line-height: 1.95;
+}
+
+.safe-bottom {
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+.safe-nav-bottom {
+  padding-bottom: calc(0.55rem + env(safe-area-inset-bottom));
+}
+
+/* Tactile Press & Ripple */
+.tactile-press {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.tactile-press:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+@keyframes rippleExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+.ripple-wave {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: var(--ripple-color);
+  animation: rippleExpand 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Explanation Card Slide-Up + Fade-In */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Wrong Answer Gentle Horizontal Shake */
+@keyframes shakeX {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-6px);
+  }
+  36% {
+    transform: translateX(6px);
+  }
+  54% {
+    transform: translateX(-4px);
+  }
+  72% {
+    transform: translateX(4px);
+  }
+  88% {
+    transform: translateX(-2px);
+  }
+}
+
+.animate-shake-x {
+  animation: shakeX 0.42s ease-in-out;
+}
+
+/* Correct Answer Soft Glow */
+@keyframes successGlow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45);
+  }
+  65% {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 4px 18px rgba(16, 185, 129, 0.22);
+  }
+}
+
+.animate-success-glow {
+  animation: successGlow 0.55s ease-out forwards;
+}
+
+/* Lightweight Confetti Burst */
+@keyframes confettiParticle {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.7) rotate(0deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx, 0px), var(--ty, -60px), 0) scale(1.05) rotate(var(--rot, 180deg));
+  }
+}
+
+.confetti-particle {
+  position: absolute;
+  pointer-events: none;
+  animation: confettiParticle 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Ambient Background Blobs */
+@keyframes ambientDriftA {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-24px, 28px, 0) scale(1.08);
+  }
+}
+
+@keyframes ambientDriftB {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(26px, -22px, 0) scale(1.1);
+  }
+}
+
+.ambient-blob-a {
+  animation: ambientDriftA 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.ambient-blob-b {
+  animation: ambientDriftB 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Audio Reels Animated Sound Wave */
+@keyframes soundWaveBar {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.sound-wave-bar {
+  display: inline-block;
+  width: 3px;
+  height: 16px;
+  border-radius: 999px;
+  background-color: currentColor;
+  transform-origin: center bottom;
+  animation: soundWaveBar 0.72s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-blob-a,
+  .ambient-blob-b,
+  .animate-fade-slide-up,
+  .animate-shake-x,
+  .animate-success-glow,
+  .confetti-particle,
+  .sound-wave-bar {
+    animation: none !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(148, 163, 184, 0.12);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-gold);
+  border-radius: 999px;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

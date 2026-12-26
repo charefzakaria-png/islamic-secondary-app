@@ -1,0 +1,34 @@
+{
+  "name": "منصة العلوم الإسلامية للتعليم الثانوي",
+  "short_name": "العلوم الإسلامية",
+  "description": "منصة العلوم الإسلامية للتعليم الثانوي (1، 2، 3 ثانوي) — إشراف الأستاذ شارف زكرياء",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0B1120",
+  "background_color": "#0B1120",
+  "categories": ["education", "books"],
+  "icons": [
+    {
+      "src": "/logos/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logos/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logos/app-icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
