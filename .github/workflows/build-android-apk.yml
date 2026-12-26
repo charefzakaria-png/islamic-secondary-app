@@ -31,7 +31,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Run unit tests
-        run: npm test -- --run
+        run: npm test
 
       - name: Build production web bundle (100% offline assets)
         env:

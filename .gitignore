@@ -11,3 +11,6 @@ Thumbs.db
 coverage/
 apk-output/
 android/
+supabase/.temp/
+*.tsbuildinfo
+push_to_github.bat
