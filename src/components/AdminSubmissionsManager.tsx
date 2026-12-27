@@ -22,6 +22,7 @@ import {
 import { useTheme } from '../app/ThemeContext';
 import {
   PRESET_TEACHER_BADGES,
+  sendBulkTeacherEncouragement,
   sendTeacherEncouragement,
 } from '../services/appConfigAndEncouragement';
 import {
@@ -51,8 +52,10 @@ export const AdminSubmissionsManager: React.FC = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // نافذة تشجيع التلميذ (🏅 / 💬)
+  // نافذة تشجيع التلميذ (🏅 / 💬) + تشجيع الكل دفعة واحدة
   const [encouragingTarget, setEncouragingTarget] = useState<StudentSubmissionRecord | null>(null);
+  const [bulkEncourageOpen, setBulkEncourageOpen] = useState(false);
+  const [bulkOnlyUnencouraged, setBulkOnlyUnencouraged] = useState(true);
   const [badgeDraft, setBadgeDraft] = useState<string>(PRESET_TEACHER_BADGES[0]);
   const [noteDraft, setNoteDraft] = useState<string>('');
   const [savingEncourage, setSavingEncourage] = useState(false);
@@ -183,9 +186,62 @@ export const AdminSubmissionsManager: React.FC = () => {
 
   const openEncourageModal = (item: StudentSubmissionRecord) => {
     playFeedback('tap');
+    setBulkEncourageOpen(false);
     setEncouragingTarget(item);
     setBadgeDraft(item.teacherBadge || PRESET_TEACHER_BADGES[0]);
     setNoteDraft(item.teacherEncouragement || '');
+  };
+
+  const unencouragedFiltered = useMemo(
+    () => filtered.filter((s) => !s.encouragedAt),
+    [filtered],
+  );
+
+  const openBulkEncourageModal = () => {
+    playFeedback('tap');
+    setEncouragingTarget(null);
+    setBulkOnlyUnencouraged(unencouragedFiltered.length > 0);
+    setBadgeDraft(PRESET_TEACHER_BADGES[0]);
+    setNoteDraft('أحسنتم يا أبطال البكالوريا! فخور بمثابرتكم، واصلوا المراجعة بهذا العزم نحو الامتياز.');
+    setBulkEncourageOpen(true);
+  };
+
+  const handleSendBulkEncouragement = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targets = bulkOnlyUnencouraged ? unencouragedFiltered : filtered;
+    if (targets.length === 0) return;
+    setSavingEncourage(true);
+    setError(null);
+    try {
+      const saved = await sendBulkTeacherEncouragement({
+        submissionIds: targets.map((t) => t.id),
+        onlyUnencouraged: bulkOnlyUnencouraged,
+        teacherBadge: badgeDraft,
+        teacherEncouragement: noteDraft,
+      });
+      const updatedSet = new Set(saved.updatedIds.length > 0 ? saved.updatedIds : targets.map((t) => t.id));
+      setSubmissions((prev) =>
+        prev.map((item) =>
+          updatedSet.has(item.id)
+            ? {
+                ...item,
+                teacherBadge: saved.teacherBadge,
+                teacherEncouragement: saved.teacherEncouragement,
+                encouragedAt: saved.encouragedAt,
+              }
+            : item,
+        ),
+      );
+      playFeedback('success');
+      setEncourageToast(`تم إرسال التشجيع الجماعي إلى ${saved.updatedCount || targets.length} مشاركة بنجاح 🏅`);
+      window.setTimeout(() => setEncourageToast(null), 4500);
+      setBulkEncourageOpen(false);
+    } catch (err) {
+      playFeedback('error');
+      setError((err as Error).message || 'تعذّر إرسال التشجيع الجماعي');
+    } finally {
+      setSavingEncourage(false);
+    }
   };
 
   const handleSendEncouragement = async (e: React.FormEvent) => {
@@ -366,6 +422,16 @@ export const AdminSubmissionsManager: React.FC = () => {
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               <span>تحديث</span>
             </button>
+            <ActionButton
+              variant="gold"
+              disabled={filtered.length === 0}
+              onClick={openBulkEncourageModal}
+            >
+              <MessageSquareHeart className="w-3.5 h-3.5" />
+              <span>
+                تشجيع الكل ({unencouragedFiltered.length > 0 ? unencouragedFiltered.length : filtered.length}) 🏅
+              </span>
+            </ActionButton>
             <ActionButton
               variant="emerald"
               disabled={filtered.length === 0}
@@ -873,6 +939,166 @@ export const AdminSubmissionsManager: React.FC = () => {
                 <ActionButton type="submit" variant="gold" disabled={savingEncourage}>
                   <Award className="w-4 h-4" />
                   <span>{savingEncourage ? 'جاري الإرسال...' : 'إرسال التشجيع الآن'}</span>
+                </ActionButton>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* نافذة التشجيع الجماعي لجميع المشاركات (بما فيها الأيام السابقة) */}
+      {bulkEncourageOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ backgroundColor: 'rgba(2, 6, 23, 0.72)' }}
+          onClick={() => setBulkEncourageOpen(false)}
+        >
+          <div
+            className="animate-fade-slide-up w-full max-w-md rounded-2xl border-2 p-4 space-y-3 shadow-2xl"
+            style={{
+              backgroundColor: 'var(--bg-card-elevated)',
+              borderColor: 'var(--accent-gold)',
+              color: 'var(--text-primary)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Award className="w-5 h-5" style={{ color: 'var(--accent-gold)' }} />
+                <div>
+                  <h4 className="font-display text-sm font-extrabold">
+                    تشجيع جماعي لمشاركات التلاميذ 🏅
+                  </h4>
+                  <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                    يشمل جميع المشاركات الظاهرة بما فيها الأيام السابقة
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBulkEncourageOpen(false)}
+                className="p-1 opacity-75 hover:opacity-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSendBulkEncouragement} className="space-y-3">
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setBulkOnlyUnencouraged(true)}
+                  className="tactile-press rounded-xl border p-2 font-bold text-center"
+                  style={
+                    bulkOnlyUnencouraged
+                      ? {
+                          background: 'var(--btn-gold-bg)',
+                          color: 'var(--btn-gold-text)',
+                          borderColor: 'transparent',
+                        }
+                      : {
+                          backgroundColor: 'var(--bg-surface-subtle)',
+                          borderColor: 'var(--border-subtle)',
+                          color: 'var(--text-primary)',
+                        }
+                  }
+                >
+                  غير المشجّعين فقط ({unencouragedFiltered.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBulkOnlyUnencouraged(false)}
+                  className="tactile-press rounded-xl border p-2 font-bold text-center"
+                  style={
+                    !bulkOnlyUnencouraged
+                      ? {
+                          background: 'var(--btn-emerald-bg)',
+                          color: 'var(--btn-emerald-text)',
+                          borderColor: 'transparent',
+                        }
+                      : {
+                          backgroundColor: 'var(--bg-surface-subtle)',
+                          borderColor: 'var(--border-subtle)',
+                          color: 'var(--text-primary)',
+                        }
+                  }
+                >
+                  كل المشاركات الظاهرة ({filtered.length})
+                </button>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold" style={{ color: 'var(--accent-gold-text)' }}>
+                  اختر الوسام الجماعي:
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {PRESET_TEACHER_BADGES.map((b) => {
+                    const active = badgeDraft === b;
+                    return (
+                      <button
+                        key={b}
+                        type="button"
+                        onClick={() => {
+                          playFeedback('tap');
+                          setBadgeDraft(b);
+                        }}
+                        className="tactile-press rounded-full border px-2.5 py-1 text-xs font-bold transition"
+                        style={
+                          active
+                            ? {
+                                background: 'var(--btn-gold-bg)',
+                                color: 'var(--btn-gold-text)',
+                                borderColor: 'transparent',
+                              }
+                            : {
+                                backgroundColor: 'var(--bg-surface-subtle)',
+                                borderColor: 'var(--border-subtle)',
+                                color: 'var(--text-primary)',
+                              }
+                        }
+                      >
+                        {b}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-bold" style={{ color: 'var(--accent-gold-text)' }}>
+                  رسالة تشجيعية من الأستاذ شارف زكرياء:
+                </label>
+                <textarea
+                  rows={3}
+                  value={noteDraft}
+                  onChange={(e) => setNoteDraft(e.target.value)}
+                  placeholder="أحسنتم يا أبطال البكالوريا! واصلوا التألق نحو الامتياز..."
+                  className="glass-input w-full rounded-xl p-3 text-xs leading-relaxed"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <ActionButton
+                  type="button"
+                  variant="outline"
+                  onClick={() => setBulkEncourageOpen(false)}
+                >
+                  <span>إلغاء</span>
+                </ActionButton>
+                <ActionButton
+                  type="submit"
+                  variant="gold"
+                  disabled={
+                    savingEncourage ||
+                    (bulkOnlyUnencouraged ? unencouragedFiltered.length : filtered.length) === 0
+                  }
+                >
+                  <Award className="w-4 h-4" />
+                  <span>
+                    {savingEncourage
+                      ? 'جاري الإرسال...'
+                      : `تشجيع (${bulkOnlyUnencouraged ? unencouragedFiltered.length : filtered.length}) الآن`}
+                  </span>
                 </ActionButton>
               </div>
             </form>

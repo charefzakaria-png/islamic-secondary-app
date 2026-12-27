@@ -54,10 +54,10 @@ export const PRESET_TEACHER_BADGES = [
 export const DEFAULT_APP_CONFIG: AppConfigRecord = {
   bacExamDate: '2027-06-15T08:00:00+01:00',
   bacExamLabel: 'امتحان شهادة البكالوريا — دورة جوان 2027',
-  latestVersion: '1.2.1',
-  v1LatestVersion: '2.7.1',
+  latestVersion: '1.2.2',
+  v1LatestVersion: '2.7.2',
   updateNotes:
-    'نسخة أندرويد رسمية موقّعة (v1.2.1) مع تفعيل دوال التشجيع والإدارة مباشرة دون الحاجة لإعادة إدخال رمز PIN.',
+    'الإصدار 1.2.2: استيراد جميع مشاركات الأيام السابقة + زر «تشجيع الكل 🏅» دفعة واحدة دون رمز PIN.',
   apkDownloadUrl:
     'https://github.com/charefzakaria-png/islamic-secondary-app/releases/latest/download/islamic-secondary-app-charef.apk',
 };
@@ -373,6 +373,76 @@ export async function sendTeacherEncouragement(params: {
     teacherEncouragement: note,
     encouragedAt: nowIso,
     message: serverMessage,
+  };
+}
+
+/**
+ * تشجيع جماعي لمشاركات متعددة أو جميع المشاركات دفعة واحدة عبر جلسة الأستاذ (دون PIN)
+ */
+export async function sendBulkTeacherEncouragement(params: {
+  submissionIds: string[];
+  onlyUnencouraged?: boolean;
+  teacherBadge: string;
+  teacherEncouragement: string;
+}): Promise<{
+  updatedCount: number;
+  updatedIds: string[];
+  teacherBadge: string;
+  teacherEncouragement: string;
+  encouragedAt: string;
+}> {
+  const badge = params.teacherBadge.trim().slice(0, 80) || 'أحسنت يا بطل 🏆';
+  const note = params.teacherEncouragement.trim().slice(0, 500);
+  const nowIso = new Date().toISOString();
+  const remoteIds = params.submissionIds.filter((id) => !id.startsWith('sub-'));
+  let updatedIds = [...params.submissionIds];
+  let updatedCount = params.submissionIds.length;
+
+  if (isSupabaseConfigured && !isVitestEnv() && remoteIds.length > 0) {
+    const data = await callAdminApiWithJwt({
+      action: 'encourage_all_submissions',
+      submissionIds: remoteIds,
+      onlyUnencouraged: Boolean(params.onlyUnencouraged),
+      teacherBadge: badge,
+      teacherEncouragement: note,
+    });
+    if (data) {
+      updatedCount = Number(data.updatedCount ?? remoteIds.length);
+      if (Array.isArray(data.updatedIds)) {
+        updatedIds = data.updatedIds.map(String);
+      }
+    }
+  }
+
+  try {
+    const idSet = new Set(updatedIds);
+    const rawLocal = safeGet('bac_student_submissions_v1');
+    if (rawLocal) {
+      const arr = JSON.parse(rawLocal);
+      if (Array.isArray(arr)) {
+        const updatedArr = arr.map((item: any) =>
+          idSet.has(item.id)
+            ? {
+                ...item,
+                teacherBadge: badge,
+                teacherEncouragement: note,
+                encouragedAt: nowIso,
+              }
+            : item,
+        );
+        safeSet('bac_student_submissions_v1', JSON.stringify(updatedArr));
+      }
+    }
+  } catch {
+    // تجاهل
+  }
+
+  return {
+    updatedCount,
+    updatedIds,
+    teacherBadge: badge,
+    teacherEncouragement: note,
+    encouragedAt: nowIso,
   };
 }
 

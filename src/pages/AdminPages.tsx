@@ -668,6 +668,27 @@ export const AdminDashboardScreen: React.FC = () => {
         </GlassCard>
       ) : tab === 'overview' ? (
         <div className="space-y-3">
+          {/* تنبيه سريع: جميع مشاركات الأيام السابقة مدمجة في تبويب المشاركات للتشجيع الفردي أو الجماعي */}
+          <GlassCard goldBorder className="p-3 flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-xs font-bold" style={{ color: 'var(--accent-gold-text)' }}>
+              🏅 لتشجيع مشاركات الأيام السابقة أو «تشجيع الكل» دفعة واحدة افتح تبويب «مشاركات التلاميذ»
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                playFeedback('tap');
+                setTab('submissions');
+              }}
+              className="tactile-press rounded-xl px-3 py-1.5 text-xs font-extrabold"
+              style={{
+                background: 'var(--btn-gold-bg)',
+                color: 'var(--btn-gold-text)',
+              }}
+            >
+              فتح مشاركات التلاميذ للتشجيع 🏅
+            </button>
+          </GlassCard>
+
           {/* تصفية النتائج حسب المادة */}
           <div
             className="grid grid-cols-3 gap-1.5 p-1 rounded-xl border text-xs"

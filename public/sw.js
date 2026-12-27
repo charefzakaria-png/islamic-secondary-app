@@ -1,4 +1,4 @@
-const APP_CACHE = 'islamic-secondary-shell-v1.2.1';
+const APP_CACHE = 'islamic-secondary-shell-v1.2.2';
 const MEDIA_CACHE = 'islamic-secondary-media-v1';
 const DATA_CACHE = 'islamic-secondary-data-v1';
 
