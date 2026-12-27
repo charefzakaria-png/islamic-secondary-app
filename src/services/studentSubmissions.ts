@@ -457,21 +457,43 @@ export async function deleteAdminSubmission(
 
   if (
     isSupabaseConfigured &&
-    supabase &&
     !isTestMode &&
     !submissionId.startsWith('sub-')
   ) {
-    const pin = (explicitPin ?? getAdminSessionPin()).trim();
-    if (!pin) {
-      throw new Error('يرجى إدخال الرمز السري للأستاذ (PIN) في أعلى لوحة التحكم أولاً.');
-    }
+    const token = (safeStorageGet(SESSION_TOKEN_KEY) || '').trim();
+    const baseUrl = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
+    const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
 
-    const { error } = await supabase.rpc('admin_delete_submission', {
-      p_pin: pin,
-      p_submission_id: submissionId,
-    });
-    if (error) {
-      throw new Error(formatAdminRpcError(error, 'تعذّر حذف المشاركة من الخادم'));
+    if (token && baseUrl && anonKey && typeof fetch === 'function') {
+      const res = await fetch(`${baseUrl}/functions/v1/admin-api`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: anonKey,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          action: 'delete_submission',
+          submissionId,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.status !== 'ok') {
+        throw new Error(String(data?.message || 'تعذّر حذف المشاركة من الخادم'));
+      }
+    } else if (supabase) {
+      const pin = (explicitPin ?? getAdminSessionPin()).trim();
+      if (!pin) {
+        throw new Error('يرجى تسجيل دخول الأستاذ أولاً لحذف المشاركة.');
+      }
+
+      const { error } = await supabase.rpc('admin_delete_submission', {
+        p_pin: pin,
+        p_submission_id: submissionId,
+      });
+      if (error) {
+        throw new Error(formatAdminRpcError(error, 'تعذّر حذف المشاركة من الخادم'));
+      }
     }
   }
 

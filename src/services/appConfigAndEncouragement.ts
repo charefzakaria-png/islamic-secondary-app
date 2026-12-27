@@ -10,8 +10,32 @@ import { isSupabaseConfigured, supabase } from './supabaseClient';
 const APP_CONFIG_CACHE_KEY = 'bac_unified_app_config_v1';
 const ENCOURAGEMENTS_CACHE_KEY = 'bac_student_encouragements_v1';
 const SEEN_ENCOURAGEMENTS_KEY = 'bac_seen_encouragements_v1';
+const SESSION_TOKEN_KEY = 'bac_islamiya_jwt';
 export const ADMIN_PIN_SESSION_KEY = 'bac_admin_pin_session';
 const APP_CONFIG_EVENT = 'bac-app-config-updated';
+
+async function callAdminApiWithJwt(payload: Record<string, unknown>): Promise<any | null> {
+  if (typeof fetch !== 'function') return null;
+  const token = (safeGet(SESSION_TOKEN_KEY) || '').trim();
+  const baseUrl = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
+  const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  if (!token || !baseUrl || !anonKey) return null;
+
+  const res = await fetch(`${baseUrl}/functions/v1/admin-api`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: anonKey,
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data?.status !== 'ok') {
+    throw new Error(String(data?.message || 'تعذّر تنفيذ العملية عبر جلسة الأستاذ'));
+  }
+  return data;
+}
 
 export interface VisitPlatformStatRow {
   app_edition: AppEdition;
@@ -30,10 +54,10 @@ export const PRESET_TEACHER_BADGES = [
 export const DEFAULT_APP_CONFIG: AppConfigRecord = {
   bacExamDate: '2027-06-15T08:00:00+01:00',
   bacExamLabel: 'امتحان شهادة البكالوريا — دورة جوان 2027',
-  latestVersion: '1.2.0',
-  v1LatestVersion: '2.7.0',
+  latestVersion: '1.2.1',
+  v1LatestVersion: '2.7.1',
   updateNotes:
-    'نسخة أندرويد رسمية موقّعة (v1.2.0)، الأيقونة الإسلامية الملكية، العدّ التنازلي للبكالوريا، رسائل تشجيع الأستاذ شارف زكرياء، ومزامنة الأوفلاين.',
+    'نسخة أندرويد رسمية موقّعة (v1.2.1) مع تفعيل دوال التشجيع والإدارة مباشرة دون الحاجة لإعادة إدخال رمز PIN.',
   apkDownloadUrl:
     'https://github.com/charefzakaria-png/islamic-secondary-app/releases/latest/download/islamic-secondary-app-charef.apk',
 };
@@ -220,35 +244,43 @@ export async function updateAdminAppConfig(
     updatedAt: new Date().toISOString(),
   };
 
-  if (isSupabaseConfigured && supabase && !isVitestEnv()) {
-    const pin = (explicitPin ?? getAdminSessionPin()).trim();
-    if (!pin) {
-      throw new Error('يرجى إدخال الرمز السري للأستاذ (PIN) في أعلى لوحة التحكم أولاً.');
-    }
+  if (isSupabaseConfigured && !isVitestEnv()) {
+    const hasJwt = Boolean((safeGet(SESSION_TOKEN_KEY) || '').trim());
+    if (hasJwt) {
+      await callAdminApiWithJwt({
+        action: 'update_app_config',
+        config: merged,
+      });
+    } else if (supabase) {
+      const pin = (explicitPin ?? getAdminSessionPin()).trim();
+      if (!pin) {
+        throw new Error('يرجى تسجيل دخول الأستاذ أولاً لتحديث الإعدادات.');
+      }
 
-    const { error: errV2 } = await supabase.rpc('admin_update_app_config', {
-      p_pin: pin,
-      p_edition_id: 'v2_islamic',
-      p_bac_exam_date: merged.bacExamDate,
-      p_latest_version: merged.latestVersion,
-      p_update_notes: merged.updateNotes || '',
-      p_apk_download_url: merged.apkDownloadUrl || '',
-    });
-    if (errV2) {
-      throw new Error(formatAdminRpcError(errV2, 'تعذّر تحديث إعدادات التطبيق'));
-    }
-
-    if (merged.v1LatestVersion) {
-      const { error: errV1 } = await supabase.rpc('admin_update_app_config', {
+      const { error: errV2 } = await supabase.rpc('admin_update_app_config', {
         p_pin: pin,
-        p_edition_id: 'v1_all',
+        p_edition_id: 'v2_islamic',
         p_bac_exam_date: merged.bacExamDate,
-        p_latest_version: merged.v1LatestVersion,
+        p_latest_version: merged.latestVersion,
         p_update_notes: merged.updateNotes || '',
         p_apk_download_url: merged.apkDownloadUrl || '',
       });
-      if (errV1) {
-        throw new Error(formatAdminRpcError(errV1, 'تعذّر تحديث إصدار النسخة الأولى'));
+      if (errV2) {
+        throw new Error(formatAdminRpcError(errV2, 'تعذّر تحديث إعدادات التطبيق'));
+      }
+
+      if (merged.v1LatestVersion) {
+        const { error: errV1 } = await supabase.rpc('admin_update_app_config', {
+          p_pin: pin,
+          p_edition_id: 'v1_all',
+          p_bac_exam_date: merged.bacExamDate,
+          p_latest_version: merged.v1LatestVersion,
+          p_update_notes: merged.updateNotes || '',
+          p_apk_download_url: merged.apkDownloadUrl || '',
+        });
+        if (errV1) {
+          throw new Error(formatAdminRpcError(errV1, 'تعذّر تحديث إصدار النسخة الأولى'));
+        }
       }
     }
   }
@@ -281,26 +313,35 @@ export async function sendTeacherEncouragement(params: {
 
   if (
     isSupabaseConfigured &&
-    supabase &&
     !isVitestEnv() &&
     !params.submissionId.startsWith('sub-')
   ) {
-    const pin = (params.pin ?? getAdminSessionPin()).trim();
-    if (!pin) {
-      throw new Error('يرجى إدخال الرمز السري للأستاذ (PIN) في أعلى لوحة التحكم أولاً.');
-    }
+    const hasJwt = Boolean((safeGet(SESSION_TOKEN_KEY) || '').trim());
+    if (hasJwt) {
+      await callAdminApiWithJwt({
+        action: 'encourage_submission',
+        submissionId: params.submissionId,
+        teacherBadge: badge,
+        teacherEncouragement: note,
+      });
+    } else if (supabase) {
+      const pin = (params.pin ?? getAdminSessionPin()).trim();
+      if (!pin) {
+        throw new Error('يرجى تسجيل دخول الأستاذ أولاً لإرسال التشجيع.');
+      }
 
-    const { data, error } = await supabase.rpc('admin_encourage_student', {
-      p_pin: pin,
-      p_submission_id: params.submissionId,
-      p_encouragement: note,
-      p_badge: badge,
-    });
-    if (error) {
-      throw new Error(formatAdminRpcError(error, 'تعذّر إرسال رسالة التشجيع'));
-    }
-    if (data && typeof data === 'object' && 'message' in data) {
-      serverMessage = String((data as { message?: string }).message || serverMessage);
+      const { data, error } = await supabase.rpc('admin_encourage_student', {
+        p_pin: pin,
+        p_submission_id: params.submissionId,
+        p_encouragement: note,
+        p_badge: badge,
+      });
+      if (error) {
+        throw new Error(formatAdminRpcError(error, 'تعذّر إرسال رسالة التشجيع'));
+      }
+      if (data && typeof data === 'object' && 'message' in data) {
+        serverMessage = String((data as { message?: string }).message || serverMessage);
+      }
     }
   }
 

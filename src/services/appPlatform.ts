@@ -1,7 +1,7 @@
 import type { AppEdition, SourcePlatform } from '../types';
 
 export const APP_EDITION: AppEdition = 'v2_islamic';
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.2.1';
 
 export function detectSourcePlatform(): SourcePlatform {
   if (typeof window === 'undefined') return 'web';

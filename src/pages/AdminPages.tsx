@@ -58,6 +58,7 @@ import {
   adminSaveQuestion,
   adminToggleGroup,
   fetchAdminDashboardData,
+  loginAdminWithPasscode,
 } from '../services/api';
 import type {
   AdminOverviewStats,
@@ -112,7 +113,13 @@ export const AdminDashboardScreen: React.FC = () => {
   const [visits, setVisits] = useState<PlatformVisitNotification[]>([]);
   const [rpcVisitStats, setRpcVisitStats] = useState<VisitPlatformStatRow[]>([]);
   const [sessionPinInput, setSessionPinInput] = useState('');
-  const [hasSessionPin, setHasSessionPin] = useState<boolean>(() => Boolean(getAdminSessionPin()));
+  const [hasSessionPin, setHasSessionPin] = useState<boolean>(() => {
+    try {
+      return Boolean(getAdminSessionPin() || localStorage.getItem('bac_islamiya_jwt'));
+    } catch {
+      return Boolean(getAdminSessionPin());
+    }
+  });
   const [verifyingPin, setVerifyingPin] = useState(false);
 
   // نموذج إضافة/تعديل مجموعة
@@ -236,15 +243,20 @@ export const AdminDashboardScreen: React.FC = () => {
     setVerifyingPin(true);
     setAlert(null);
     try {
-      const rows = await fetchAdminVisitsStatsRpc(clean);
+      const loggedIn = await loginAdminWithPasscode(clean);
+      const rows = await fetchAdminVisitsStatsRpc(clean).catch(() => []);
+      if (!loggedIn && rows.length === 0) {
+        throw new Error('الرمز السري غير صحيح');
+      }
       setAdminSessionPin(clean);
       setHasSessionPin(true);
-      setRpcVisitStats(rows);
+      if (rows.length > 0) setRpcVisitStats(rows);
       setSessionPinInput('');
       playFeedback('success');
+      await loadData(true);
       setAlert({
         type: 'success',
-        text: 'تم التحقق من الرمز السري وتفعيل الجلسة بنجاح — جميع دوال لوحة التحكم (RPC) جاهزة ✅',
+        text: 'تم تفعيل الجلسة السحابية للأستاذ بنجاح — تعمل جميع دوال التشجيع والحذف والإعدادات مباشرة دون طلب الرمز مجدداً ✅',
       });
     } catch (err) {
       clearAdminSessionPin();
