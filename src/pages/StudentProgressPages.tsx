@@ -5,6 +5,8 @@ import {
   CheckCircle2,
   Clock,
   Download,
+  Eye,
+  EyeOff,
   FileSearch,
   GraduationCap,
   KeyRound,
@@ -595,6 +597,7 @@ export const AboutScreen: React.FC = () => {
   const { playFeedback } = useTheme();
   const [showAdminBox, setShowAdminBox] = useState(false);
   const [passcode, setPasscode] = useState('');
+  const [showPasscode, setShowPasscode] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{
     type: 'error' | 'success';
     text: string;
@@ -720,12 +723,26 @@ export const AboutScreen: React.FC = () => {
                 style={{ color: 'var(--accent-gold)' }}
               />
               <input
-                type="password"
+                type={showPasscode ? 'text' : 'password'}
+                dir="ltr"
+                autoCapitalize="none"
+                autoCorrect="off"
+                autoComplete="current-password"
+                spellCheck={false}
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
                 placeholder="أدخل رمز الأستاذ السري..."
-                className="glass-input w-full rounded-xl pr-10 pl-3.5 py-2.5 text-sm"
+                className="glass-input w-full rounded-xl pr-10 pl-10 py-2.5 text-sm text-left"
               />
+              <button
+                type="button"
+                onClick={() => setShowPasscode((v) => !v)}
+                aria-label={showPasscode ? 'إخفاء الرمز السري' : 'إظهار الرمز السري'}
+                className="absolute left-3 top-2.5 p-1 opacity-80 hover:opacity-100"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
             <ActionButton type="submit" variant="gold" fullWidth>
               <span>تفعيل لوحة تحكم الأستاذ</span>
