@@ -54,10 +54,10 @@ export const PRESET_TEACHER_BADGES = [
 export const DEFAULT_APP_CONFIG: AppConfigRecord = {
   bacExamDate: '2027-06-15T08:00:00+01:00',
   bacExamLabel: 'امتحان شهادة البكالوريا — دورة جوان 2027',
-  latestVersion: '1.2.2',
+  latestVersion: '1.2.3',
   v1LatestVersion: '2.7.2',
   updateNotes:
-    'الإصدار 1.2.2: استيراد جميع مشاركات الأيام السابقة + زر «تشجيع الكل 🏅» دفعة واحدة دون رمز PIN.',
+    'الإصدار 1.2.3: موقّع بمفتاح التوقيع الدائم للتحديث السلس دون حذف التطبيق + تشجيع جميع مشاركات التلاميذ دون PIN.',
   apkDownloadUrl:
     'https://github.com/charefzakaria-png/islamic-secondary-app/releases/latest/download/islamic-secondary-app-charef.apk',
 };

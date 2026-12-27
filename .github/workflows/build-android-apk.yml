@@ -27,6 +27,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Read app version from package.json
+        id: meta
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "Building version v$VER"
+
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
@@ -81,8 +88,11 @@ jobs:
           KEY_PASS="${ANDROID_KEY_PASS:-$KS_PASS}"
 
           if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KS_FILE"
+            echo "✓ Using PERMANENT release signing keystore from GitHub Secrets (in-place upgrades enabled)"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$KS_FILE"
+            keytool -list -storetype PKCS12 -keystore "$KS_FILE" -storepass "$KS_PASS" -alias "$KS_ALIAS" >/dev/null
           else
+            echo "⚠ ANDROID_KEYSTORE_BASE64 not set — generating temporary release keystore"
             keytool -genkeypair -v \
               -storetype PKCS12 \
               -keystore "$KS_FILE" \
@@ -101,6 +111,7 @@ jobs:
 
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$KS_FILE" \
+            --ks-type PKCS12 \
             --ks-key-alias "$KS_ALIAS" \
             --ks-pass "pass:$KS_PASS" \
             --key-pass "pass:$KEY_PASS" \
@@ -124,19 +135,16 @@ jobs:
       - name: Publish Signed Release APK to GitHub Release (Latest Download Link)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.2
-          name: منصة العلوم الإسلامية للتعليم الثانوي — الإصدار 1.2.2 (Signed Release APK)
+          tag_name: v${{ steps.meta.outputs.version }}
+          name: منصة العلوم الإسلامية للتعليم الثانوي — الإصدار ${{ steps.meta.outputs.version }} (Signed Release APK)
           body: |
-            تطبيق أندرويد رسمي موقّع (Production Signed Release APK — يعمل 100% أوفلاين بدون إنترنت) لمنصة العلوم الإسلامية للتعليم الثانوي (1AS • 2AS • 3AS) — إشراف الأستاذ شارف زكرياء.
+            تطبيق أندرويد رسمي موقّع بمفتاح التوقيع الدائم (Production Signed Release APK — يعمل 100% أوفلاين بدون إنترنت) لمنصة العلوم الإسلامية للتعليم الثانوي (1AS • 2AS • 3AS) — إشراف الأستاذ شارف زكرياء.
 
-            ### ما الجديد في الإصدار 1.2.2:
-            - دمج جميع مشاركات الأيام السابقة في تبويب «مشاركات التلاميذ» + إضافة زر «تشجيع الكل 🏅» دفعة واحدة دون رمز PIN.
-            - تفعيل دوال تشجيع التلاميذ وتحديث الإعدادات وحذف المشاركات تلقائياً في لوحة الأستاذ دون الحاجة لإعادة إدخال رمز PIN.
+            ### مميزات الإصدار ${{ steps.meta.outputs.version }}:
+            - موقّع بمفتاح التوقيع الدائم لتحديث التطبيق مستقبلاً فوق النسخة السابقة تلقائياً دون الحاجة لحذفها ودون فقدان تقدم التلميذ.
+            - دمج جميع مشاركات الأيام السابقة + زر «تشجيع الكل 🏅» ودوال التشجيع والإدارة مباشرة دون رمز PIN.
             - نسخة إنتاج رسمية موقّعة (`assembleRelease` + `zipalign` + `apksigner` V1/V2/V3) متوافقة مع Android 5.1 حتى Android 16.
-            - ضبط مقاسات الأيقونة الملكية بدقة (48–192px) وتفعيل `largeHeap` لعرض صور البكالوريا بسلاسة على جميع الهواتف.
-            - تشغيل فوري أوفلاين بدون انتظار أي سكربتات خارجية.
-            - 64 درساً مشكولاً مع مخططات تفاعلية وملخصات PDF + حوليات البكالوريا الرسمية (2015–2026) والتجريبية.
-            - 23 مجموعة تحدي (380 سؤالاً) + 108 بطاقات ريلز صوتية + صيد الفخاخ + مزامنة تلقائية مع لوحة الأستاذ.
+            - 64 درساً مشكولاً مع مخططات تفاعلية وملخصات PDF + حوليات البكالوريا الرسمية (2015–2026) والتجريبية + 23 تحدياً + 108 ريلز صوتي.
           files: apk-output/islamic-secondary-app-charef.apk
           make_latest: true
         env:

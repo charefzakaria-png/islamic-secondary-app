@@ -14,3 +14,8 @@ android/
 supabase/.temp/
 *.tsbuildinfo
 push_to_github.bat
+.signing-backup/
+*.keystore
+*.jks
+*.p12
+*.b64
