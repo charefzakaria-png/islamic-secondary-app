@@ -430,6 +430,7 @@ export const IslamicBacAnnalsPage: React.FC = () => {
       </div>
 
       <IslamicArchBanner
+        backgroundImage="/images/portals/bac-annals.webp"
         badge={`دورات 2015 – 2026 • ${totalOfficialPages} صفحة رسمية + ${totalMockPages} صفحة تجريبية`}
         title="حوليات ونماذج البكالوريا"
         subtitle="المواضيع والحلول الرسمية الأصلية (2015–2026) + البكالوريا التجريبي للولايات + التدريب الشامل"

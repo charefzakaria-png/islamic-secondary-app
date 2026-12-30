@@ -1,5 +1,5 @@
-const APP_CACHE = 'islamic-secondary-shell-v1.2.4';
-const MEDIA_CACHE = 'islamic-secondary-media-v1';
+const APP_CACHE = 'islamic-secondary-shell-v1.3.0';
+const MEDIA_CACHE = 'islamic-secondary-media-v2';
 const DATA_CACHE = 'islamic-secondary-data-v1';
 
 const PRECACHE_URLS = [
@@ -9,9 +9,25 @@ const PRECACHE_URLS = [
   '/logos/app-icon-192.png',
   '/logos/app-icon-512.png',
   '/logos/splash-screen.png',
-  '/logos/school-emblem.png',
-  '/logos/platform-emblem.jpg',
   '/patterns/islamic-star.svg',
+  '/images/portals/welcome-hero.webp',
+  '/images/portals/islamic-makkah.webp',
+  '/images/portals/challenges-hub.webp',
+  '/images/portals/lessons-hub.webp',
+  '/images/portals/pdfs-hub.webp',
+  '/images/portals/bac-annals.webp',
+  '/images/portals/audio-reels.webp',
+  '/images/portals/duel-arena.webp',
+  '/images/portals/traps-hunter.webp',
+  '/images/portals/mistakes-bank.webp',
+  '/images/portals/challenge-aqeedah.webp',
+  '/images/portals/challenge-quran.webp',
+  '/images/portals/challenge-fiqh.webp',
+  '/images/portals/challenge-society.webp',
+  '/images/portals/challenge-comprehensive.webp',
+  '/images/portals/leaderboard-hub.webp',
+  '/images/portals/certificates-hub.webp',
+  '/images/portals/mindmaps-hub.webp',
 ];
 
 self.addEventListener('install', (event) => {
@@ -68,6 +84,7 @@ self.addEventListener('fetch', (event) => {
   // 2) الصور والخطوط والملفات الثابتة (assets/js/css/webp/png/jpg/pdf): CacheFirst
   const isStaticAsset =
     url.pathname.startsWith('/assets/') ||
+    url.pathname.startsWith('/images/') ||
     url.pathname.startsWith('/logos/') ||
     url.pathname.startsWith('/patterns/') ||
     url.hostname.includes('fonts.googleapis.com') ||

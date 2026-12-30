@@ -720,7 +720,7 @@ export const SupervisorFooter: React.FC = () => (
       <p className="font-bold" style={{ color: 'var(--accent-gold-text)' }}>
         إعداد وإشراف: الأستاذ شارف زكرياء
       </p>
-      <p>منصة العلوم الإسلامية للتعليم الثانوي • ثانوية الشهيد محمد الطاهر قدوري – عين التوتة، باتنة</p>
+      <p>منصة العلوم الإسلامية للتعليم الثانوي (1AS • 2AS • 3AS) — تعمل أوفلاين</p>
     </div>
   </footer>
 );

@@ -274,7 +274,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
               color: 'var(--text-secondary)',
             }}
           >
-            <span>ثانوية الشهيد محمد الطاهر قدوري – عين التوتة</span>
+            <span>منصة العلوم الإسلامية للتعليم الثانوي</span>
             <button
               onClick={() => {
                 playFeedback('tap');

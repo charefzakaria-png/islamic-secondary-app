@@ -163,6 +163,7 @@ export const IslamicTermExamsPage: React.FC = () => {
       </div>
 
       <IslamicArchBanner
+        backgroundImage="/images/portals/pdfs-hub.webp"
         badge="الفصل الأول • الفصل الثاني • الفصل الثالث"
         title="بنك الفروض والاختبارات الفصلية"
         subtitle="نماذج فصلية كاملة بمستوى البكالوريا والثانوي مع السلم والتصحيح النموذجي المعتمد"

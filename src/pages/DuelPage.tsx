@@ -485,6 +485,7 @@ export const DuelPage: React.FC = () => {
 
         <IslamicArchBanner
           theme="emerald"
+          backgroundImage="/images/portals/duel-arena.webp"
           badge="منافسة مباشرة • 10 أسئلة × 15 ثانية"
           title="المبارزة الثنائية 1 ضد 1 (العلوم الإسلامية)"
           subtitle="تحدّ صديقك بكود غرفة خاص أو واجه منافساً أونلاين في سباق السرعة والدقة!"
@@ -909,6 +910,7 @@ export const DuelPage: React.FC = () => {
   return (
     <div className="space-y-4">
       <IslamicArchBanner
+        backgroundImage="/images/portals/duel-arena.webp"
         badge="نتيجة المبارزة الثنائية 1 ضد 1"
         title={
           winner === 'me'

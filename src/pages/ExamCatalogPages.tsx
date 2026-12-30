@@ -21,7 +21,55 @@ import {
   StatusAlert,
 } from '../components/GlassUI';
 import { QuickStudentIdentityBar } from '../components/QuickStudentIdentityBar';
-import type { ExamCategory } from '../types';
+import { VisualPortalCard } from '../components/VisualPortalCard';
+import type { ExamCategory, ExamGroup } from '../types';
+
+export function getIslamicChallengePortalVisual(group: ExamGroup): {
+  src: string;
+  alt: string;
+  accent: 'emerald' | 'gold' | 'amber' | 'indigo';
+} {
+  const code = (group.code || '').toUpperCase();
+  if (
+    group.category === 'comprehensive' ||
+    group.category === 'simulation' ||
+    group.category === 'challenge' ||
+    group.category === 'applied' ||
+    group.category === 'analytical'
+  ) {
+    return {
+      src: '/images/portals/challenge-comprehensive.webp',
+      alt: 'قبة الصخرة المشرفة — تحديات شاملة ونماذج بكالوريا في العلوم الإسلامية',
+      accent: 'gold',
+    };
+  }
+  if (/^G0[1-4]$/.test(code)) {
+    return {
+      src: '/images/portals/challenge-aqeedah.webp',
+      alt: 'العمارة الإسلامية والمساجد — تحديات العقيدة والرسالات والعقل',
+      accent: 'emerald',
+    };
+  }
+  if (/^(G05|G08|G14|G15)$/.test(code)) {
+    return {
+      src: '/images/portals/challenge-quran.webp',
+      alt: 'مخطوط قرآني مذهّب — تحديات المقاصد والمصادر والقيم القرآنية',
+      accent: 'emerald',
+    };
+  }
+  if (/^(G06|G07|G17|G18|G19)$/.test(code)) {
+    return {
+      src: '/images/portals/challenge-fiqh.webp',
+      alt: 'جامع عقبة بن نافع بالقيروان — تحديات الفقه والعدالة والمعاملات والميراث',
+      accent: 'amber',
+    };
+  }
+  return {
+    src: '/images/portals/challenge-society.webp',
+    alt: 'عمارة إسلامية تراثية — تحديات الوقف والأسرة والعلاقات الاجتماعية وحجة الوداع',
+    accent: 'gold',
+  };
+}
 
 const CATEGORY_TABS: { id: 'all' | ExamCategory; label: string }[] = [
   { id: 'all', label: 'الكل' },
@@ -206,92 +254,65 @@ export const GroupsAndCustomScreen: React.FC = () => {
             </div>
           </div>
 
-          {/* قائمة المجموعات */}
+          {/* قائمة المجموعات — بطاقات مصوّرة بطابع إسلامي راقٍ */}
           <div className="space-y-3">
             {filteredGroups.map((grp) => {
               const best = bestScoreByGroup.get(grp.id);
+              const visual = getIslamicChallengePortalVisual(grp);
               return (
-                <GlassCard
+                <VisualPortalCard
                   key={grp.id}
-                  goldBorder={best !== undefined && best >= 15}
-                  onClick={() => selectGroupForDetails(grp)}
-                  className="p-4"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className="text-[11px] font-bold border px-2 py-0.5 rounded-md"
-                          style={{
-                            backgroundColor: 'var(--accent-gold-soft)',
-                            color: 'var(--accent-gold-text)',
-                            borderColor: 'var(--border-gold)',
-                          }}
-                        >
-                          {grp.code}
-                        </span>
-                        <span
-                          className="text-[11px] px-2 py-0.5 rounded-md border"
-                          style={{
-                            backgroundColor: 'var(--accent-islamic-soft)',
-                            color: 'var(--accent-islamic-text)',
-                            borderColor: 'var(--accent-islamic-border)',
-                          }}
-                        >
-                          {grp.difficulty}
-                        </span>
-                        {!grp.isOpen && (
-                          <span
-                            className="inline-flex items-center gap-1 text-[11px] border px-2 py-0.5 rounded-md"
-                            style={{
-                              backgroundColor: 'var(--error-bg)',
-                              color: 'var(--error-badge)',
-                              borderColor: 'var(--error-border)',
-                            }}
-                          >
-                            <Lock className="w-3 h-3" />
-                            مغلق
-                          </span>
-                        )}
-                      </div>
-
-                      <h3
-                        className="font-display text-sm sm:text-base font-bold"
-                        style={{ color: 'var(--text-primary)' }}
+                  imageSrc={visual.src}
+                  imageAlt={visual.alt}
+                  accent={best !== undefined && best >= 15 ? 'gold' : visual.accent}
+                  minHeightClass="min-h-[162px]"
+                  icon={<FileCheck2 className="w-5 h-5" />}
+                  badge={`${grp.code} • ${grp.difficulty}`}
+                  secondaryBadge={
+                    !grp.isOpen ? (
+                      <span
+                        className="inline-flex items-center gap-1 text-[10px] font-bold border px-2 py-0.5 rounded-full backdrop-blur-md"
+                        style={{
+                          backgroundColor: 'rgba(127, 29, 29, 0.82)',
+                          color: '#FECACA',
+                          borderColor: 'rgba(248, 113, 113, 0.5)',
+                        }}
                       >
-                        {grp.title}
-                      </h3>
-                      <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                        {grp.subtitle}
-                      </p>
-                    </div>
-
-                    <div className="text-left shrink-0 space-y-1">
-                      <div
-                        className="inline-flex items-center gap-1 text-xs font-semibold"
-                        style={{ color: 'var(--accent-gold-text)' }}
+                        <Lock className="w-3 h-3" />
+                        مغلق
+                      </span>
+                    ) : best !== undefined ? (
+                      <span
+                        className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border backdrop-blur-md"
+                        style={{
+                          backgroundColor: 'rgba(6, 78, 59, 0.82)',
+                          color: '#D1FAE5',
+                          borderColor: 'rgba(52, 211, 153, 0.5)',
+                        }}
                       >
-                        <span>{grp.durationMin} د</span>
+                        أفضل نتيجة: {best}/20
+                      </span>
+                    ) : undefined
+                  }
+                  title={grp.title}
+                  subtitle={grp.subtitle}
+                  footerLeft={
+                    <span className="inline-flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" />
-                      </div>
-                      <div className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                        {grp.questionCount} سؤالاً
-                      </div>
-                      {best !== undefined && (
-                        <div
-                          className="text-[11px] font-bold px-2 py-0.5 rounded-md border"
-                          style={{
-                            backgroundColor: 'var(--success-bg)',
-                            color: 'var(--success-badge)',
-                            borderColor: 'var(--success-border)',
-                          }}
-                        >
-                          أفضل نتيجة: {best}/20
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </GlassCard>
+                        <span>{grp.durationMin} د</span>
+                      </span>
+                      <span>• {grp.questionCount} سؤالاً</span>
+                    </span>
+                  }
+                  footerRight={
+                    <span className="inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 border border-white/25 bg-white/10 backdrop-blur-md text-[11px] font-bold">
+                      <Play className="w-3 h-3" />
+                      <span>دخول التحدي</span>
+                    </span>
+                  }
+                  onClick={() => selectGroupForDetails(grp)}
+                />
               );
             })}
 
@@ -485,6 +506,7 @@ export const ExamDetailsScreen: React.FC = () => {
         badge={`${selectedGroup.code} • مستوى ${selectedGroup.difficulty}`}
         title={selectedGroup.title}
         subtitle={selectedGroup.subtitle}
+        backgroundImage={getIslamicChallengePortalVisual(selectedGroup).src}
       />
 
       <QuickStudentIdentityBar />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Sparkles, AlertCircle, CheckCircle2, Compass } from 'lucide-react';
+import { BookOpen, Sparkles, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useTheme } from '../app/ThemeContext';
 import { RippleOverlay, useRipple } from './MicroInteractions';
 
@@ -92,6 +92,8 @@ interface IslamicArchBannerProps {
   subtitle?: string;
   badge?: string;
   theme?: 'emerald' | 'navy_amber';
+  backgroundImage?: string;
+  imagePosition?: 'center' | 'top' | 'bottom';
   children?: React.ReactNode;
 }
 
@@ -100,73 +102,83 @@ export const IslamicArchBanner: React.FC<IslamicArchBannerProps> = ({
   subtitle,
   badge,
   theme = 'emerald',
+  backgroundImage,
+  imagePosition = 'center',
   children,
 }) => {
   const isNavyAmber = theme === 'navy_amber';
+  const resolvedImage = backgroundImage || '/images/portals/welcome-hero.webp';
+
+  const objectPosClass =
+    imagePosition === 'top'
+      ? 'object-top'
+      : imagePosition === 'bottom'
+        ? 'object-bottom'
+        : 'object-center';
 
   return (
     <div
       className="relative overflow-hidden rounded-t-[2.2rem] rounded-b-2xl p-5 transition-colors duration-300"
       style={{
-        background: isNavyAmber ? 'var(--banner-hg-bg)' : 'var(--banner-islamic-bg)',
+        backgroundColor: isNavyAmber ? '#0F172A' : '#062E24',
         border: `1px solid ${isNavyAmber ? 'var(--border-hg)' : 'var(--border-gold)'}`,
         boxShadow: 'var(--shadow-card)',
-        color: 'var(--banner-text)',
+        color: '#FFFFFF',
       }}
     >
-      {!isNavyAmber ? (
-        <div
-          className="pointer-events-none absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: `url('/patterns/islamic-star.svg')`,
-            backgroundSize: '96px 96px',
-          }}
-        />
-      ) : (
-        <div
-          className="pointer-events-none absolute inset-0 opacity-20"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 20% 20%, rgba(245,158,11,0.22) 0%, transparent 48%), radial-gradient(circle at 80% 80%, rgba(79,70,229,0.14) 0%, transparent 45%)',
-          }}
-        />
-      )}
+      <img
+        src={resolvedImage}
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        decoding="async"
+        className={`pointer-events-none absolute inset-0 w-full h-full object-cover ${objectPosClass}`}
+      />
 
       <div
-        className="pointer-events-none absolute inset-x-3 top-2 bottom-2 rounded-t-[1.8rem] rounded-b-xl border opacity-45"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
         style={{
-          borderColor: isNavyAmber ? 'var(--accent-hg-border)' : 'var(--border-gold)',
+          background: isNavyAmber
+            ? 'linear-gradient(180deg, rgba(15, 23, 42, 0.78) 0%, rgba(120, 53, 15, 0.62) 52%, rgba(2, 6, 23, 0.90) 100%)'
+            : 'linear-gradient(180deg, rgba(2, 28, 22, 0.76) 0%, rgba(6, 78, 59, 0.64) 52%, rgba(2, 6, 23, 0.88) 100%)',
+        }}
+      />
+
+      <div
+        className="pointer-events-none absolute inset-x-3 top-2 bottom-2 rounded-t-[1.8rem] rounded-b-xl border opacity-55"
+        style={{
+          borderColor: 'rgba(251, 191, 36, 0.42)',
         }}
       />
 
       <div className="relative z-10 text-center">
         {badge && (
           <span
-            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold mb-2.5"
+            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold mb-2.5 backdrop-blur-md"
             style={{
-              backgroundColor: isNavyAmber ? 'var(--accent-hg-soft)' : 'var(--accent-gold-soft)',
-              borderColor: isNavyAmber ? 'var(--accent-hg-border)' : 'var(--border-gold)',
-              color: isNavyAmber ? 'var(--accent-hg-text)' : 'var(--accent-gold-text)',
+              backgroundColor: 'rgba(6, 78, 59, 0.72)',
+              borderColor: 'rgba(52, 211, 153, 0.5)',
+              color: '#D1FAE5',
             }}
           >
-            {isNavyAmber ? (
-              <Compass className="w-3.5 h-3.5" style={{ color: 'var(--accent-hg)' }} />
-            ) : (
-              <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--accent-gold)' }} />
-            )}
+            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
             {badge}
           </span>
         )}
         <h2
-          className="font-display text-xl sm:text-2xl font-bold leading-snug"
-          style={{ color: 'var(--banner-text)' }}
+          className="font-display text-xl sm:text-2xl font-extrabold leading-snug text-white"
+          style={{ textShadow: '0 2px 10px rgba(0, 0, 0, 0.6)' }}
         >
           {title}
         </h2>
         {subtitle && (
           <p
             className="mt-1.5 text-xs sm:text-sm leading-relaxed"
-            style={{ color: 'var(--banner-subtext)' }}
+            style={{
+              color: 'rgba(241, 245, 249, 0.94)',
+              textShadow: '0 1px 6px rgba(0, 0, 0, 0.55)',
+            }}
           >
             {subtitle}
           </p>

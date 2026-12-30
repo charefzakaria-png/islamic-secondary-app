@@ -33,6 +33,8 @@ import { BacCountdownCard } from '../components/BacCountdownCard';
 import { ParentsDuaCard } from '../components/ParentsDuaCard';
 import { SupervisorFooter } from '../components/RichIslamicContent';
 import { TeacherEncouragementBanner } from '../components/TeacherEncouragementBanner';
+import { VisualPortalCard } from '../components/VisualPortalCard';
+import { getIslamicChallengePortalVisual } from './ExamCatalogPages';
 import { INITIAL_EXAM_GROUPS } from '../data/groups';
 import { ALL_INITIAL_QUESTIONS } from '../data/questions';
 import { EDUCATIONAL_REELS } from '../data/reels';
@@ -61,38 +63,24 @@ export const SplashScreen: React.FC = () => {
         <ThemeControlsBar />
 
         <IslamicArchBanner
+          backgroundImage="/images/portals/welcome-hero.webp"
           badge="التعليم الثانوي (1AS • 2AS • 3AS) • يعمل أوفلاين"
           title="منصة العلوم الإسلامية للتعليم الثانوي"
           subtitle="إشراف الأستاذ شارف زكرياء — دروس، مخططات تفاعلية، حوليات البكالوريا وتحديات ذكية للسنوات الثلاث"
         >
-          <div className="mt-4 flex items-center justify-center gap-4">
+          <div className="mt-4 flex items-center justify-center">
             <img
               src="/logos/app-icon-512.png"
               alt="أيقونة منصة العلوم الإسلامية للتعليم الثانوي"
               className="w-20 h-20 rounded-2xl object-cover shadow-lg"
-              style={{ border: '2px solid var(--border-gold)' }}
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = 'none';
-              }}
-            />
-            <img
-              src="/logos/school-emblem.png"
-              alt="شعار ثانوية الشهيد محمد الطاهر قدوري"
-              className="w-20 h-20 rounded-2xl object-contain p-1.5 shadow-lg"
-              style={{
-                backgroundColor: 'var(--bg-surface-subtle)',
-                border: '1px solid var(--border-gold)',
-              }}
+              style={{ border: '2px solid rgba(251, 191, 36, 0.7)' }}
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).style.display = 'none';
               }}
             />
           </div>
-          <p
-            className="mt-3 text-xs font-semibold"
-            style={{ color: 'var(--accent-gold-text)' }}
-          >
-            ثانوية الشهيد محمد الطاهر قدوري – عين التوتة، ولاية باتنة
+          <p className="mt-3 text-xs font-bold text-amber-200">
+            إشراف الأستاذ شارف زكرياء • جميع ولايات الجزائر
           </p>
         </IslamicArchBanner>
 
@@ -247,6 +235,7 @@ export const HomeScreen: React.FC = () => {
       <TeacherEncouragementBanner />
 
       <IslamicArchBanner
+        backgroundImage="/images/portals/islamic-makkah.webp"
         badge={student ? `القسم: ${student.classGroup}` : 'منصة العلوم الإسلامية للتعليم الثانوي'}
         title={student ? `أهلاً بك، ${student.fullName}` : 'منصة العلوم الإسلامية للتعليم الثانوي'}
         subtitle="«وَقُل رَّبِّ زِدْنِي عِلْمًا» — إشراف الأستاذ شارف زكرياء | السنة 1، 2، و3 ثانوي"
@@ -278,156 +267,86 @@ export const HomeScreen: React.FC = () => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* 1. التحديات والاختبارات التفاعلية */}
-          <GlassCard
-            goldBorder
+          <VisualPortalCard
+            imageSrc="/images/portals/challenges-hub.webp"
+            imageAlt="المسجد النبوي الشريف — التحديات والاختبارات التفاعلية"
+            priority
+            accent="emerald"
+            minHeightClass="min-h-[176px]"
+            icon={<FileCheck2 className="w-5 h-5" />}
+            badge={`${dynamicGroupCount} مجموعة • ${dynamicQuestionCount} سؤالاً`}
+            title="التحديات والاختبارات التفاعلية"
+            description="المجموعات التدريبية والاختبار المخصص الذكي مع التصحيح الفوري وشهادة PDF."
+            footerLeft="تحديات بطابع إسلامي"
+            footerRight={
+              <>
+                <span>ابدأ الآن</span>
+                <ChevronLeft className="w-4 h-4" />
+              </>
+            }
             onClick={() => navigate('groups')}
-            className="p-3.5 space-y-2"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div
-                className="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: 'var(--accent-islamic-soft)',
-                  borderColor: 'var(--accent-islamic-border)',
-                  color: 'var(--accent-islamic-text)',
-                }}
-              >
-                <FileCheck2 className="w-5 h-5" />
-              </div>
-              <span
-                className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
-                style={{
-                  backgroundColor: 'var(--accent-islamic-soft)',
-                  borderColor: 'var(--accent-islamic-border)',
-                  color: 'var(--accent-islamic-text)',
-                }}
-              >
-                {dynamicGroupCount} مجموعة • {dynamicQuestionCount} سؤالاً
-              </span>
-            </div>
-            <div>
-              <h4 className="font-display text-sm font-extrabold">
-                التحديات والاختبارات التفاعلية
-              </h4>
-              <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                المجموعات التدريبية والاختبار المخصص الذكي مع التصحيح الفوري وشهادة PDF.
-              </p>
-            </div>
-          </GlassCard>
+          />
 
           {/* 2. الدروس والملخصات المنظمة */}
-          <GlassCard
-            goldBorder
+          <VisualPortalCard
+            imageSrc="/images/portals/lessons-hub.webp"
+            imageAlt="مكتبة الدروس والملخصات والمخططات"
+            priority
+            accent="gold"
+            minHeightClass="min-h-[176px]"
+            icon={<BookOpen className="w-5 h-5" />}
+            badge="64 درساً • مخططات وPDF وفيديو"
+            title="الدروس والملخصات والمخططات"
+            description="السنة 3 ثانوي (افتراضياً)، و2 ثانوي، و1 ثانوي مع ملخص سريع واستذكار وفيديو لكل درس."
+            footerLeft="تعمل أوفلاين 100%"
+            footerRight={
+              <>
+                <span>تصفح الدروس</span>
+                <ChevronLeft className="w-4 h-4" />
+              </>
+            }
             onClick={() => navigate('islamic_lessons')}
-            className="p-3.5 space-y-2"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div
-                className="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: 'var(--accent-gold-soft)',
-                  borderColor: 'var(--border-gold)',
-                  color: 'var(--accent-gold-text)',
-                }}
-              >
-                <BookOpen className="w-5 h-5" />
-              </div>
-              <span
-                className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
-                style={{
-                  backgroundColor: 'var(--accent-gold-soft)',
-                  borderColor: 'var(--border-gold)',
-                  color: 'var(--accent-gold-text)',
-                }}
-              >
-                64 درساً • مخططات وPDF
-              </span>
-            </div>
-            <div>
-              <h4 className="font-display text-sm font-extrabold">
-                الدروس والملخصات والمخططات
-              </h4>
-              <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                السنة 3 ثانوي (افتراضياً)، و2 ثانوي، و1 ثانوي مع مخططات تفاعلية وملخصات PDF.
-              </p>
-            </div>
-          </GlassCard>
+          />
 
           {/* 3. بنك الفروض والاختبارات الفصلية */}
-          <GlassCard
+          <VisualPortalCard
+            imageSrc="/images/portals/pdfs-hub.webp"
+            imageAlt="بنك الفروض والاختبارات الفصلية"
+            accent="emerald"
+            minHeightClass="min-h-[168px]"
+            icon={<FileText className="w-5 h-5" />}
+            badge="الفصل 1 • 2 • 3 بالحلول"
+            title="بنك الفروض والاختبارات الفصلية"
+            description="مواضيع فصلية نموذجية للسنوات الثلاث مع سلم التنقيط والحلول النموذجية."
+            footerRight={
+              <>
+                <span>استعراض المواضيع</span>
+                <ChevronLeft className="w-4 h-4" />
+              </>
+            }
             onClick={() => navigate('islamic_term_exams')}
-            className="p-3.5 space-y-2"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div
-                className="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: 'var(--accent-info-soft)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--accent-info-text)',
-                }}
-              >
-                <FileText className="w-5 h-5" />
-              </div>
-              <span
-                className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
-                style={{
-                  backgroundColor: 'var(--bg-surface-subtle)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                الفصل 1 • 2 • 3 بالحلول
-              </span>
-            </div>
-            <div>
-              <h4 className="font-display text-sm font-extrabold">
-                بنك الفروض والاختبارات الفصلية
-              </h4>
-              <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                مواضيع فصلية نموذجية للسنوات الثلاث مع سلم التنقيط والحلول النموذجية.
-              </p>
-            </div>
-          </GlassCard>
+          />
 
           {/* 4. حوليات ونماذج البكالوريا */}
-          <GlassCard
+          <VisualPortalCard
+            imageSrc="/images/portals/bac-annals.webp"
+            imageAlt="حوليات ونماذج البكالوريا الرسمية والتجريبية"
+            accent="gold"
+            minHeightClass="min-h-[168px]"
+            icon={<GraduationCap className="w-5 h-5" />}
+            badge="2015–2026 رسمي وتجريبي"
+            title="حوليات ونماذج البكالوريا"
+            description="صور مواضيع وحلول البكالوريا الرسمية والتجريبية بدقة كاملة مع التكبير والتحميل."
+            footerRight={
+              <>
+                <span>عرض الحوليات</span>
+                <ChevronLeft className="w-4 h-4" />
+              </>
+            }
             onClick={() => navigate('islamic_bac_annals')}
-            className="p-3.5 space-y-2"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div
-                className="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: 'var(--accent-gold-soft)',
-                  borderColor: 'var(--border-gold)',
-                  color: 'var(--accent-gold-text)',
-                }}
-              >
-                <GraduationCap className="w-5 h-5" />
-              </div>
-              <span
-                className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
-                style={{
-                  backgroundColor: 'var(--accent-gold-soft)',
-                  borderColor: 'var(--border-gold)',
-                  color: 'var(--accent-gold-text)',
-                }}
-              >
-                2015–2026 رسمي وتجريبي
-              </span>
-            </div>
-            <div>
-              <h4 className="font-display text-sm font-extrabold">
-                حوليات ونماذج البكالوريا
-              </h4>
-              <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                صور مواضيع وحلول البكالوريا الرسمية والتجريبية بدقة كاملة مع التكبير والتحميل.
-              </p>
-            </div>
-          </GlassCard>
+          />
         </div>
       </div>
 
@@ -446,159 +365,53 @@ export const HomeScreen: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
-          <GlassCard
-            goldBorder
+          <VisualPortalCard
+            imageSrc="/images/portals/audio-reels.webp"
+            imageAlt="ريلز المراجعة السريعة الصوتية"
+            accent="gold"
+            compact
+            icon={<PlayCircle className="w-5 h-5" />}
+            badge={`${EDUCATIONAL_REELS.length} بطاقة صوتية`}
+            title="ريلز المراجعة السريعة"
+            description="تمرير عمودي وقراءة صوتية للآيات والأحكام والمنهجية"
             onClick={() => navigate('reels')}
-            className="p-3.5 space-y-2"
-          >
-            <div className="flex items-center justify-between gap-1.5">
-              <div
-                className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: 'var(--accent-gold-soft)',
-                  borderColor: 'var(--border-gold)',
-                  color: 'var(--accent-gold-text)',
-                }}
-              >
-                <PlayCircle className="w-5 h-5" />
-              </div>
-              <span
-                className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
-                style={{
-                  backgroundColor: 'var(--accent-gold-soft)',
-                  borderColor: 'var(--border-gold)',
-                  color: 'var(--accent-gold-text)',
-                }}
-              >
-                {EDUCATIONAL_REELS.length} بطاقة صوتية
-              </span>
-            </div>
-            <div>
-              <h4 className="font-display text-xs sm:text-sm font-extrabold">
-                ريلز المراجعة السريعة
-              </h4>
-              <p className="text-[10px] sm:text-[11px] mt-0.5 leading-snug" style={{ color: 'var(--text-secondary)' }}>
-                تمرير عمودي وقراءة صوتية للآيات والأحكام والمنهجية
-              </p>
-            </div>
-          </GlassCard>
+          />
 
-          <GlassCard
-            goldBorder
+          <VisualPortalCard
+            imageSrc="/images/portals/duel-arena.webp"
+            imageAlt="فارسين على جوادين — المبارزة الثنائية 1 ضد 1"
+            accent="amber"
+            compact
+            icon={<Swords className="w-5 h-5" />}
+            badge="1 ضد 1 مباشر"
+            title="المبارزة الثنائية"
+            description="تحدّ صديقك أو منافساً في العلوم الإسلامية"
             onClick={() => navigate('duel')}
-            className="p-3.5 space-y-2"
-          >
-            <div className="flex items-center justify-between gap-1.5">
-              <div
-                className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: 'var(--accent-islamic-soft)',
-                  borderColor: 'var(--accent-islamic-border)',
-                  color: 'var(--accent-islamic-text)',
-                }}
-              >
-                <Swords className="w-5 h-5" />
-              </div>
-              <span
-                className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
-                style={{
-                  backgroundColor: 'var(--accent-islamic-soft)',
-                  borderColor: 'var(--accent-islamic-border)',
-                  color: 'var(--accent-islamic-text)',
-                }}
-              >
-                1 ضد 1 مباشر
-              </span>
-            </div>
-            <div>
-              <h4 className="font-display text-xs sm:text-sm font-extrabold">
-                المبارزة الثنائية
-              </h4>
-              <p className="text-[10px] sm:text-[11px] mt-0.5 leading-snug" style={{ color: 'var(--text-secondary)' }}>
-                تحدّ صديقك أو منافساً في العلوم الإسلامية
-              </p>
-            </div>
-          </GlassCard>
+          />
 
-          <GlassCard
+          <VisualPortalCard
+            imageSrc="/images/portals/traps-hunter.webp"
+            imageAlt="تدريب صيد الفخاخ المنهجية"
+            accent="amber"
+            compact
+            icon={<ShieldAlert className="w-5 h-5" />}
+            badge={`${TRAP_HUNTER_EXERCISES.length} فخاً`}
+            title="صيد الفخاخ المنهجية"
+            description="اكتشف أخطاء البكالوريا الشائعة وتعلّم القاعدة"
             onClick={() => navigate('trap_hunter')}
-            className="p-3.5 space-y-2"
-          >
-            <div className="flex items-center justify-between gap-1.5">
-              <div
-                className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: 'var(--warning-bg)',
-                  borderColor: 'var(--warning-border)',
-                  color: 'var(--warning-text)',
-                }}
-              >
-                <ShieldAlert className="w-5 h-5" />
-              </div>
-              <span
-                className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
-                style={{
-                  backgroundColor: 'var(--accent-islamic-soft)',
-                  borderColor: 'var(--accent-islamic-border)',
-                  color: 'var(--accent-islamic-text)',
-                }}
-              >
-                {TRAP_HUNTER_EXERCISES.length} فخاً
-              </span>
-            </div>
-            <div>
-              <h4 className="font-display text-xs sm:text-sm font-extrabold">
-                صيد الفخاخ المنهجية
-              </h4>
-              <p className="text-[10px] sm:text-[11px] mt-0.5 leading-snug" style={{ color: 'var(--text-secondary)' }}>
-                اكتشف أخطاء البكالوريا الشائعة وتعلّم القاعدة
-              </p>
-            </div>
-          </GlassCard>
+          />
 
-          <GlassCard
+          <VisualPortalCard
+            imageSrc="/images/portals/mistakes-bank.webp"
+            imageAlt="بنك أخطائي الذكي للمراجعة"
+            accent={mistakesCount > 0 ? 'crimson' : 'emerald'}
+            compact
+            icon={<Brain className="w-5 h-5" />}
+            badge={mistakesCount > 0 ? `${mistakesCount} خطأ` : 'نظيف ✓'}
+            title="بنك أخطائي الذكي"
+            description="راجع أخطاءك السابقة حتى تتقنها مرتين متتاليتين"
             onClick={() => navigate('mistakes_bank')}
-            className="p-3.5 space-y-2"
-          >
-            <div className="flex items-center justify-between gap-1.5">
-              <div
-                className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: mistakesCount > 0 ? 'var(--error-bg)' : 'var(--success-bg)',
-                  borderColor: mistakesCount > 0 ? 'var(--error-border)' : 'var(--success-border)',
-                  color: mistakesCount > 0 ? 'var(--error-badge)' : 'var(--success-badge)',
-                }}
-              >
-                <Brain className="w-5 h-5" />
-              </div>
-              <span
-                className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
-                style={
-                  mistakesCount > 0
-                    ? {
-                        backgroundColor: 'var(--error-bg)',
-                        borderColor: 'var(--error-border)',
-                        color: 'var(--error-badge)',
-                      }
-                    : {
-                        backgroundColor: 'var(--success-bg)',
-                        borderColor: 'var(--success-border)',
-                        color: 'var(--success-badge)',
-                      }
-                }
-              >
-                {mistakesCount > 0 ? `${mistakesCount} خطأ` : 'نظيف ✓'}
-              </span>
-            </div>
-            <div>
-              <h4 className="font-display text-xs sm:text-sm font-extrabold">
-                بنك أخطائي الذكي
-              </h4>
-              <p className="text-[10px] sm:text-[11px] mt-0.5 leading-snug" style={{ color: 'var(--text-secondary)' }}>
-                راجع أخطاءك السابقة حتى تتقنها مرتين متتاليتين
-              </p>
-            </div>
-          </GlassCard>
+          />
         </div>
       </div>
 
@@ -720,47 +533,35 @@ export const HomeScreen: React.FC = () => {
             </button>
           </div>
 
-          {featuredGroups.map((grp) => (
-            <GlassCard
-              key={grp.id}
-              onClick={() => selectGroupForDetails(grp)}
-              className="p-3.5"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span
-                    className="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md mb-1 border"
-                    style={{
-                      backgroundColor: 'var(--accent-gold-soft)',
-                      borderColor: 'var(--border-gold)',
-                      color: 'var(--accent-gold-text)',
-                    }}
-                  >
-                    {grp.code} • {grp.difficulty}
+          {featuredGroups.map((grp) => {
+            const visual = getIslamicChallengePortalVisual(grp);
+            return (
+              <VisualPortalCard
+                key={grp.id}
+                imageSrc={visual.src}
+                imageAlt={visual.alt}
+                accent={visual.accent}
+                minHeightClass="min-h-[144px]"
+                icon={<FileCheck2 className="w-5 h-5" />}
+                badge={`${grp.code} • ${grp.difficulty}`}
+                title={grp.title}
+                subtitle={grp.subtitle}
+                footerLeft={
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>{grp.durationMin} د • {grp.questionCount} سؤالاً</span>
                   </span>
-                  <h4 className="font-display text-sm font-bold">{grp.title}</h4>
-                  <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-                    {grp.subtitle}
-                  </p>
-                </div>
-                <div
-                  className="text-left shrink-0 text-xs space-y-1"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  <div className="flex items-center gap-1 justify-end">
-                    <span>{grp.durationMin} د</span>
-                    <Clock className="w-3.5 h-3.5" style={{ color: 'var(--accent-gold)' }} />
-                  </div>
-                  <div
-                    className="text-[11px] font-bold"
-                    style={{ color: 'var(--accent-islamic-text)' }}
-                  >
-                    {grp.questionCount} سؤالاً
-                  </div>
-                </div>
-              </div>
-            </GlassCard>
-          ))}
+                }
+                footerRight={
+                  <span className="inline-flex items-center gap-1 font-bold">
+                    <span>ابدأ التحدي</span>
+                    <ChevronLeft className="w-4 h-4" />
+                  </span>
+                }
+                onClick={() => selectGroupForDetails(grp)}
+              />
+            );
+          })}
         </div>
       )}
 
@@ -801,9 +602,7 @@ export const RegisterScreen: React.FC = () => {
   const [classGroup, setClassGroup] = useState(
     student?.classGroup || '3 علوم تجريبية 1',
   );
-  const [school, setSchool] = useState(
-    student?.school || 'ثانوية الشهيد محمد الطاهر قدوري – عين التوتة',
-  );
+  const [school, setSchool] = useState(student?.school || '');
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -886,7 +685,7 @@ export const RegisterScreen: React.FC = () => {
               className="block text-xs font-bold mb-1.5"
               style={{ color: 'var(--accent-gold-text)' }}
             >
-              المؤسسة التعليمية
+              اسم الثانوية / المؤسسة التعليمية (اختياري)
             </label>
             <div className="relative flex items-center">
               <School
@@ -897,6 +696,7 @@ export const RegisterScreen: React.FC = () => {
                 type="text"
                 value={school}
                 onChange={(e) => setSchool(e.target.value)}
+                placeholder="اكتب اسم ثانويّتك (اختياري)"
                 className="glass-input w-full rounded-xl pr-10 pl-3.5 py-3 text-sm"
               />
             </div>

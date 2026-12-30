@@ -42,6 +42,7 @@ export const LeaderboardScreen: React.FC = () => {
   return (
     <div className="space-y-4">
       <IslamicArchBanner
+        backgroundImage="/images/portals/leaderboard-hub.webp"
         badge="لوحة الشرف والتميز • Bac 2027"
         title="ترتيب التلاميذ المتفوقين"
         subtitle="يُرتّب التلاميذ دون تكرار حسب أعلى علامة محققة، ثم المعدل العام، ثم سرعة الإنجاز"
@@ -623,9 +624,10 @@ export const AboutScreen: React.FC = () => {
   return (
     <div className="space-y-4">
       <IslamicArchBanner
+        backgroundImage="/images/portals/welcome-hero.webp"
         badge="رؤية تربوية رقمية حديثة"
         title="منصة العلوم الإسلامية للتعليم الثانوي"
-        subtitle="إشراف الأستاذ شارف زكرياء — السنة 1، 2، و3 ثانوي | ثانوية الشهيد محمد الطاهر قدوري (عين التوتة – باتنة)"
+        subtitle="إشراف الأستاذ شارف زكرياء — السنة الأولى، الثانية، والثالثة ثانوي (جميع الشعب)"
       />
 
       <GlassCard className="p-4 space-y-3">

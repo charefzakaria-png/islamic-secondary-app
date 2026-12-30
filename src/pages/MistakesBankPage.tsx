@@ -143,6 +143,7 @@ export const MistakesBankPage: React.FC = () => {
       </div>
 
       <IslamicArchBanner
+        backgroundImage="/images/portals/mistakes-bank.webp"
         badge="قاعدة الإتقان: إجابتان متتاليتان صحيحتان ← حذف تلقائي"
         title="بنك «أخطائي» الذكي"
         subtitle="كل سؤال تخطئ فيه عبر المنصة يُحفظ هنا تلقائياً لتراجعه وتتقنه نهائياً قبل يوم البكالوريا"

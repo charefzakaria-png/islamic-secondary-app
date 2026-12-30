@@ -13,12 +13,15 @@ import {
   Layers,
   ListChecks,
   Loader2,
+  PlayCircle,
   RotateCw,
   Search,
+  Shuffle,
   Sparkles,
   ZoomIn,
 } from 'lucide-react';
 import { InteractiveMindMap } from '../components/InteractiveMindMap';
+import { LessonYouTubeCard } from '../components/LessonYouTubeCard';
 import { SignedImageLightbox } from '../components/SignedImageLightbox';
 import { subscribeCurriculumUpdates } from '../services/curriculumCms';
 import {
@@ -64,13 +67,407 @@ import {
   type ReaderFontScale,
 } from '../services/studyProgress';
 import type {
+  FlashcardCategory,
   IslamicCurriculumLesson,
+  IslamicFlashcard,
+  IslamicReviewCard,
   IslamicStudyExtras,
   StudyLevel,
   StudyTerm,
 } from '../types/islamicLibrary';
 
 const FONT_SCALES: ReaderFontScale[] = ['sm', 'md', 'lg', 'xl'];
+
+const FLASHCARD_CATEGORIES: Array<'all' | FlashcardCategory> = [
+  'all',
+  'تعريفات',
+  'أقسام وأنواع',
+  'شروط وأركان',
+  'وسائل وأسباب',
+  'آثار ومقاصد',
+  'أدلة وشواهد',
+  'مقارنات ومنهجية',
+  'أحكام وفوائد',
+];
+
+function isDetailedExplanationTitle(title?: string): boolean {
+  const t = String(title || '').trim();
+  if (!t) return false;
+  return /الإيضاح|التحليل|الشرح التفصيلي|شرح إضافي/.test(t);
+}
+
+// =========================================================
+// مكوّن عرض «الملخص السريع» المستقل لدرس واحد (6 محاور رسمية)
+// =========================================================
+const SingleLessonQuickSummaryCard: React.FC<{
+  rev: IslamicReviewCard;
+  onOpenLesson?: () => void;
+}> = ({ rev, onOpenLesson }) => (
+  <GlassCard goldBorder className="p-4 space-y-3">
+    <div className="flex items-start justify-between gap-2">
+      <div className="space-y-0.5">
+        <span
+          className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border"
+          style={{
+            backgroundColor: 'var(--accent-gold-soft)',
+            borderColor: 'var(--border-gold)',
+            color: 'var(--accent-gold-text)',
+          }}
+        >
+          ملخص سريع مطابق للتدرّج الوزاري الرسمي • 6 محاور
+        </span>
+        <h4
+          className="font-display text-sm sm:text-base font-extrabold pr-2.5 border-r-4 leading-snug mt-1"
+          style={{
+            borderRightColor: 'var(--accent-islamic)',
+            color: 'var(--accent-islamic-text)',
+          }}
+        >
+          {rev.lessonId ? `${rev.lessonId}. ` : ''}
+          {rev.lessonTitle}
+        </h4>
+      </div>
+      {onOpenLesson && (
+        <button
+          type="button"
+          onClick={onOpenLesson}
+          className="tactile-press shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-lg border"
+          style={{
+            backgroundColor: 'var(--accent-islamic-soft)',
+            borderColor: 'var(--accent-islamic-border)',
+            color: 'var(--accent-islamic-text)',
+          }}
+        >
+          فتح الدرس
+        </button>
+      )}
+    </div>
+
+    {rev.taarifat && (
+      <div
+        className="rounded-xl p-2.5 border text-xs font-question leading-relaxed"
+        style={{
+          backgroundColor: 'var(--bg-surface-subtle)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div
+          className="font-display font-extrabold text-[11px] mb-1"
+          style={{ color: 'var(--accent-gold-text)' }}
+        >
+          1. المفهوم والتعريف الدقيق
+        </div>
+        <p className="whitespace-pre-line">{rev.taarifat}</p>
+      </div>
+    )}
+
+    {rev.dalil && (
+      <div
+        className="rounded-xl p-2.5 border text-xs font-question leading-relaxed"
+        style={{
+          backgroundColor: 'var(--accent-islamic-soft)',
+          borderColor: 'var(--accent-islamic-border)',
+        }}
+      >
+        <div
+          className="font-display font-extrabold text-[11px] mb-1"
+          style={{ color: 'var(--accent-islamic-text)' }}
+        >
+          2. السند الشرعي ومحل الشاهد
+        </div>
+        <p className="whitespace-pre-line">{rev.dalil}</p>
+      </div>
+    )}
+
+    {rev.coreElements && (
+      <div
+        className="rounded-xl p-2.5 border text-xs font-question leading-relaxed"
+        style={{
+          backgroundColor: 'var(--bg-surface-subtle)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div
+          className="font-display font-extrabold text-[11px] mb-1"
+          style={{ color: 'var(--text-primary)' }}
+        >
+          3. المحاور والعناصر الأساسية للدرس
+        </div>
+        <p className="whitespace-pre-line">{rev.coreElements}</p>
+      </div>
+    )}
+
+    {rev.effectsAndMaqasid && (
+      <div
+        className="rounded-xl p-2.5 border text-xs font-question leading-relaxed"
+        style={{
+          backgroundColor: 'var(--bg-surface-subtle)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div
+          className="font-display font-extrabold text-[11px] mb-1"
+          style={{ color: 'var(--accent-info-text)' }}
+        >
+          4. الآثار والحكمة والمقاصد
+        </div>
+        <p className="whitespace-pre-line">{rev.effectsAndMaqasid}</p>
+      </div>
+    )}
+
+    {rev.distinctionsAndTips && (
+      <div
+        className="rounded-xl p-2.5 border text-xs font-question leading-relaxed"
+        style={{
+          backgroundColor: 'var(--accent-gold-soft)',
+          borderColor: 'var(--border-gold)',
+        }}
+      >
+        <div
+          className="font-display font-extrabold text-[11px] mb-1"
+          style={{ color: 'var(--accent-gold-text)' }}
+        >
+          5. نقاط التمييز والمقارنات والتنبيهات المنهجية
+        </div>
+        <p className="whitespace-pre-line">{rev.distinctionsAndTips}</p>
+      </div>
+    )}
+
+    {(rev.ahkam || rev.fawaid) && (
+      <div
+        className="rounded-xl p-2.5 border text-xs font-question leading-relaxed space-y-1"
+        style={{
+          backgroundColor: 'var(--bg-surface-subtle)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div
+          className="font-display font-extrabold text-[11px]"
+          style={{ color: 'var(--success-badge)' }}
+        >
+          6. أهم الأحكام والفوائد
+        </div>
+        {rev.ahkam && (
+          <div>
+            <strong style={{ color: 'var(--success-badge)' }}>الأحكام: </strong>
+            {rev.ahkam}
+          </div>
+        )}
+        {rev.fawaid && (
+          <div>
+            <strong style={{ color: 'var(--accent-info-text)' }}>الفوائد: </strong>
+            {rev.fawaid}
+          </div>
+        )}
+      </div>
+    )}
+  </GlassCard>
+);
+
+// =========================================================
+// مكوّن «الاستذكار» التفاعلي المستقل لدرس واحد
+// =========================================================
+const SingleLessonFlashcardsDeck: React.FC<{
+  cards: IslamicFlashcard[];
+  lessonTitle?: string;
+}> = ({ cards, lessonTitle }) => {
+  const { playFeedback } = useTheme();
+  const [idx, setIdx] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [catFilter, setCatFilter] = useState<'all' | FlashcardCategory>('all');
+  const [shuffleSeed, setShuffleSeed] = useState(0);
+
+  useEffect(() => {
+    setIdx(0);
+    setFlipped(false);
+    setCatFilter('all');
+    setShuffleSeed(0);
+  }, [lessonTitle, cards.length]);
+
+  const deck = useMemo(() => {
+    const base = catFilter === 'all' ? cards : cards.filter((c) => c.category === catFilter);
+    if (shuffleSeed === 0) return base;
+    const copy = [...base];
+    let seed = shuffleSeed * 9301 + 49297;
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      seed = (seed * 9301 + 49297) % 233280;
+      const j = seed % (i + 1);
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }, [cards, catFilter, shuffleSeed]);
+
+  if (cards.length === 0) {
+    return (
+      <GlassCard className="p-6 text-center text-xs">
+        <span style={{ color: 'var(--text-secondary)' }}>
+          لا توجد بطاقات استذكار مسجلة لهذا الدرس بعد.
+        </span>
+      </GlassCard>
+    );
+  }
+
+  const safeIdx = Math.min(idx, Math.max(0, deck.length - 1));
+  const currentCard = deck[safeIdx];
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 flex-1">
+          {FLASHCARD_CATEGORIES.map((cat) => {
+            const count =
+              cat === 'all'
+                ? cards.length
+                : cards.filter((c) => c.category === cat).length;
+            if (cat !== 'all' && count === 0) return null;
+            const active = catFilter === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => {
+                  playFeedback('tap');
+                  setCatFilter(cat);
+                  setIdx(0);
+                  setFlipped(false);
+                }}
+                style={
+                  active
+                    ? {
+                        background: 'var(--btn-emerald-bg)',
+                        color: 'var(--btn-emerald-text)',
+                        borderColor: 'var(--accent-islamic-border)',
+                      }
+                    : {
+                        backgroundColor: 'var(--bg-surface-subtle)',
+                        color: 'var(--text-secondary)',
+                        borderColor: 'var(--border-subtle)',
+                      }
+                }
+                className="tactile-press shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold border transition"
+              >
+                {cat === 'all' ? `الكل (${count})` : `${cat} (${count})`}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            playFeedback('tap');
+            setShuffleSeed((s) => s + 1);
+            setIdx(0);
+            setFlipped(false);
+          }}
+          className="tactile-press shrink-0 inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold"
+          style={{
+            backgroundColor: 'var(--accent-gold-soft)',
+            borderColor: 'var(--border-gold)',
+            color: 'var(--accent-gold-text)',
+          }}
+        >
+          <Shuffle className="w-3.5 h-3.5" />
+          <span>{shuffleSeed > 0 ? 'إعادة خلط' : 'خلط عشوائي'}</span>
+        </button>
+      </div>
+
+      {currentCard && (
+        <>
+          <div className="flex items-center justify-between text-xs px-1">
+            <span style={{ color: 'var(--accent-gold-text)' }} className="font-bold">
+              بطاقة {safeIdx + 1} من {deck.length}
+            </span>
+            <span style={{ color: 'var(--text-secondary)' }}>
+              انقر على البطاقة لكشف الإجابة
+            </span>
+          </div>
+
+          <GlassCard
+            goldBorder
+            onClick={() => {
+              playFeedback('tap');
+              setFlipped((f) => !f);
+            }}
+            className="p-5 sm:p-6 min-h-[230px] flex flex-col items-center justify-center text-center space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              {currentCard.category && (
+                <span
+                  className="text-[10px] font-bold px-2.5 py-0.5 rounded-full border"
+                  style={{
+                    backgroundColor: 'var(--accent-islamic-soft)',
+                    borderColor: 'var(--accent-islamic-border)',
+                    color: 'var(--accent-islamic-text)',
+                  }}
+                >
+                  محور: {currentCard.category}
+                </span>
+              )}
+              <span
+                className="text-[11px] font-extrabold px-3 py-0.5 rounded-full border"
+                style={{
+                  backgroundColor: flipped
+                    ? 'var(--success-bg)'
+                    : 'var(--accent-gold-soft)',
+                  borderColor: flipped
+                    ? 'var(--success-border)'
+                    : 'var(--border-gold)',
+                  color: flipped
+                    ? 'var(--success-badge)'
+                    : 'var(--accent-gold-text)',
+                }}
+              >
+                {flipped ? 'الإجابة العلمية الدقيقة' : 'سؤال الاستذكار'}
+              </span>
+            </div>
+
+            <p
+              className={`font-question text-sm sm:text-base leading-relaxed whitespace-pre-line ${
+                flipped ? 'text-right w-full font-medium' : 'font-bold'
+              }`}
+            >
+              {flipped ? currentCard.answer : currentCard.question}
+            </p>
+
+            <span
+              className="inline-flex items-center gap-1 text-[11px] pt-2"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              <RotateCw className="w-3.5 h-3.5" />
+              <span>{flipped ? 'اضغط للعودة للسؤال' : 'اضغط لكشف الإجابة'}</span>
+            </span>
+          </GlassCard>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <ActionButton
+              variant="outline"
+              disabled={safeIdx === 0}
+              onClick={() => {
+                playFeedback('tap');
+                setFlipped(false);
+                setIdx((i) => Math.max(0, i - 1));
+              }}
+            >
+              <span>البطاقة السابقة</span>
+            </ActionButton>
+            <ActionButton
+              variant="emerald"
+              disabled={safeIdx >= deck.length - 1}
+              onClick={() => {
+                playFeedback('tap');
+                setFlipped(false);
+                setIdx((i) => Math.min(deck.length - 1, i + 1));
+              }}
+            >
+              <span>البطاقة التالية</span>
+            </ActionButton>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
 
 // =========================================================
 // شاشة قائمة الدروس والملخصات (مقسمة 3 ثانوي افتراضياً / 2 / 1)
@@ -96,8 +493,7 @@ export const IslamicLessonsScreen: React.FC = () => {
 
   const [doneMap, setDoneMap] = useState<Record<string, boolean>>(() => getCompletedLessonsMap());
   const [favMap, setFavMap] = useState<Record<string, boolean>>(() => getFavoriteLessonsMap());
-  const [flashIndex, setFlashIndex] = useState(0);
-  const [flashFlipped, setFlashFlipped] = useState(false);
+  const [selectedExtraLessonId, setSelectedExtraLessonId] = useState<number>(1);
   const [pdfProgress, setPdfProgress] = useState<string | null>(null);
   const [syncVersion, setSyncVersion] = useState(0);
 
@@ -122,8 +518,7 @@ export const IslamicLessonsScreen: React.FC = () => {
         setExtras(extrasData);
         setDoneMap(getCompletedLessonsMap());
         setFavMap(getFavoriteLessonsMap());
-        setFlashIndex(0);
-        setFlashFlipped(false);
+        setSelectedExtraLessonId(lessonsData[0]?.id || 1);
       })
       .catch(() => {
         if (!active) return;
@@ -176,8 +571,17 @@ export const IslamicLessonsScreen: React.FC = () => {
     });
   }, [levelLessons, selectedStudyLevel, search, filterMode, termFilter, doneMap, favMap]);
 
-  const flashcards = extras?.flashcards[String(selectedStudyLevel) as '1' | '2' | '3'] || [];
-  const reviews = extras?.review[String(selectedStudyLevel) as '1' | '2' | '3'] || [];
+  const allFlashcards = extras?.flashcards[String(selectedStudyLevel) as '1' | '2' | '3'] || [];
+  const allReviews = extras?.review[String(selectedStudyLevel) as '1' | '2' | '3'] || [];
+
+  const selectedLessonFlashcards = useMemo(
+    () => allFlashcards.filter((c) => c.lessonId === selectedExtraLessonId),
+    [allFlashcards, selectedExtraLessonId],
+  );
+  const selectedLessonReview = useMemo(
+    () => allReviews.find((r) => r.lessonId === selectedExtraLessonId) || allReviews[0] || null,
+    [allReviews, selectedExtraLessonId],
+  );
 
   const handleToggleFavInList = (e: React.MouseEvent, lessonId: number) => {
     e.stopPropagation();
@@ -215,9 +619,10 @@ export const IslamicLessonsScreen: React.FC = () => {
       </div>
 
       <IslamicArchBanner
+        backgroundImage="/images/portals/lessons-hub.webp"
         badge="المنهاج الرسمي الجزائري • 3 مستويات"
         title="الدروس والملخصات المنظمة"
-        subtitle="دروس مشكولة ومرتبة حسب التدرجات السنوية الرسمية مع نصوص شرعية ومخططات وتدريبات تفاعلية"
+        subtitle="دروس مشكولة ومرتبة حسب التدرجات السنوية الرسمية مع ملخص سريع واستذكار وفيديو شرح مدمج لكل درس"
       />
 
       {/* اختيار المستوى: السنة الثالثة ثانوي كخيار افتراضي بارز */}
@@ -419,8 +824,8 @@ export const IslamicLessonsScreen: React.FC = () => {
         {(
           [
             ['lessons', `الدروس (${totalCount})`],
-            ['flashcards', `الاستذكار (${flashcards.length})`],
-            ['review', `ملخص سريع (${reviews.length})`],
+            ['flashcards', `الاستذكار (${allFlashcards.length})`],
+            ['review', `ملخص سريع (${allReviews.length})`],
           ] as const
         ).map(([mode, label]) => {
           const active = viewMode === mode;
@@ -624,6 +1029,18 @@ export const IslamicLessonsScreen: React.FC = () => {
                           {lesson.exams && lesson.exams.length > 0 && (
                             <span>• تطبيق ونموذج فرض</span>
                           )}
+                          {lesson.youtubeId && (
+                            <span
+                              className="inline-flex items-center gap-0.5 font-semibold"
+                              style={{ color: '#EF4444' }}
+                            >
+                              <PlayCircle className="w-3 h-3" />
+                              <span>فيديو مدمج</span>
+                            </span>
+                          )}
+                          <span style={{ color: 'var(--accent-islamic-text)' }}>
+                            • ملخص واستذكار خاص
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -657,116 +1074,110 @@ export const IslamicLessonsScreen: React.FC = () => {
         </>
       ) : viewMode === 'flashcards' ? (
         <div className="space-y-3">
-          {flashcards.length > 0 ? (
-            <>
-              <div className="flex items-center justify-between text-xs px-1">
-                <span style={{ color: 'var(--accent-gold-text)' }} className="font-bold">
-                  بطاقة {flashIndex + 1} من {flashcards.length}
-                </span>
-                <span style={{ color: 'var(--text-secondary)' }}>
-                  انقر على البطاقة لقلبها
-                </span>
-              </div>
-
-              <GlassCard
-                goldBorder
-                onClick={() => setFlashFlipped((f) => !f)}
-                className="p-6 min-h-[210px] flex flex-col items-center justify-center text-center space-y-3"
+          {/* اختيار درس محدد لعرض بطاقات استذكاره الخاصة فقط */}
+          <GlassCard className="p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <label
+                htmlFor="flashcards-lesson-picker"
+                className="font-display text-xs font-extrabold"
+                style={{ color: 'var(--accent-gold-text)' }}
               >
-                <span
-                  className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border"
-                  style={{
-                    backgroundColor: flashFlipped
-                      ? 'var(--success-bg)'
-                      : 'var(--accent-gold-soft)',
-                    borderColor: flashFlipped
-                      ? 'var(--success-border)'
-                      : 'var(--border-gold)',
-                    color: flashFlipped
-                      ? 'var(--success-badge)'
-                      : 'var(--accent-gold-text)',
-                  }}
-                >
-                  {flashFlipped ? 'الإجابة والخلاصة' : 'السؤال'}
-                </span>
+                اختر الدرس لعرض بطاقات الاستذكار الخاصة به:
+              </label>
+              <button
+                type="button"
+                onClick={() => openLessonReader(selectedStudyLevel, selectedExtraLessonId)}
+                className="tactile-press text-[11px] font-bold hover:underline"
+                style={{ color: 'var(--accent-islamic-text)' }}
+              >
+                فتح صفحة هذا الدرس ←
+              </button>
+            </div>
+            <select
+              id="flashcards-lesson-picker"
+              value={selectedExtraLessonId}
+              onChange={(e) => {
+                playFeedback('tap');
+                setSelectedExtraLessonId(Number(e.target.value));
+              }}
+              className="glass-input w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold"
+            >
+              {levelLessons.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.display}
+                </option>
+              ))}
+            </select>
+            <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+              كل درس يحتوي أيضاً على تبويب «استذكار» مخصص له مباشرة داخل صفحته.
+            </p>
+          </GlassCard>
 
-                <p className="font-question text-sm sm:text-base font-bold leading-relaxed whitespace-pre-line">
-                  {flashFlipped
-                    ? flashcards[flashIndex].answer
-                    : flashcards[flashIndex].question}
-                </p>
-
-                <span
-                  className="inline-flex items-center gap-1 text-[11px] pt-2"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  <RotateCw className="w-3.5 h-3.5" />
-                  <span>اضغط للقلب</span>
-                </span>
-              </GlassCard>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <ActionButton
-                  variant="outline"
-                  disabled={flashIndex === 0}
-                  onClick={() => {
-                    setFlashFlipped(false);
-                    setFlashIndex((i) => Math.max(0, i - 1));
-                  }}
-                >
-                  <span>البطاقة السابقة</span>
-                </ActionButton>
-                <ActionButton
-                  variant="emerald"
-                  disabled={flashIndex >= flashcards.length - 1}
-                  onClick={() => {
-                    setFlashFlipped(false);
-                    setFlashIndex((i) => Math.min(flashcards.length - 1, i + 1));
-                  }}
-                >
-                  <span>البطاقة التالية</span>
-                </ActionButton>
-              </div>
-            </>
-          ) : (
-            <GlassCard className="p-6 text-center text-xs">
-              <span style={{ color: 'var(--text-secondary)' }}>لا توجد بطاقات استذكار متاحة.</span>
-            </GlassCard>
-          )}
+          <SingleLessonFlashcardsDeck
+            cards={selectedLessonFlashcards}
+            lessonTitle={
+              levelLessons.find((l) => l.id === selectedExtraLessonId)?.display
+            }
+          />
         </div>
       ) : (
         <div className="space-y-3">
-          {reviews.map((rev, rIdx) => (
-            <GlassCard key={rIdx} className="p-4 space-y-2.5">
-              <h4
-                className="font-display text-sm font-bold pr-2.5 border-r-4"
-                style={{
-                  borderRightColor: 'var(--accent-islamic)',
-                  color: 'var(--accent-islamic-text)',
-                }}
+          {/* اختيار درس محدد لعرض ملخصه السريع الخاص فقط */}
+          <GlassCard className="p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <label
+                htmlFor="review-lesson-picker"
+                className="font-display text-xs font-extrabold"
+                style={{ color: 'var(--accent-gold-text)' }}
               >
-                {rIdx + 1}. {rev.lessonTitle}
-              </h4>
-              {rev.taarifat && (
-                <div className="text-xs font-question leading-relaxed">
-                  <strong style={{ color: 'var(--accent-gold-text)' }}>المفاهيم الأساسية: </strong>
-                  {rev.taarifat}
-                </div>
-              )}
-              {rev.ahkam && (
-                <div className="text-xs font-question leading-relaxed">
-                  <strong style={{ color: 'var(--success-badge)' }}>الأحكام الشرعية: </strong>
-                  {rev.ahkam}
-                </div>
-              )}
-              {rev.fawaid && (
-                <div className="text-xs font-question leading-relaxed">
-                  <strong style={{ color: 'var(--accent-info-text)' }}>الفوائد الإرشادية: </strong>
-                  {rev.fawaid}
-                </div>
-              )}
+                اختر الدرس لعرض ملخصه السريع المستقل (6 محاور):
+              </label>
+              <button
+                type="button"
+                onClick={() => openLessonReader(selectedStudyLevel, selectedExtraLessonId)}
+                className="tactile-press text-[11px] font-bold hover:underline"
+                style={{ color: 'var(--accent-islamic-text)' }}
+              >
+                فتح صفحة هذا الدرس ←
+              </button>
+            </div>
+            <select
+              id="review-lesson-picker"
+              value={selectedExtraLessonId}
+              onChange={(e) => {
+                playFeedback('tap');
+                setSelectedExtraLessonId(Number(e.target.value));
+              }}
+              className="glass-input w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold"
+            >
+              {levelLessons.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.display}
+                </option>
+              ))}
+            </select>
+            <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+              تم تخصيص ملخص سريع مستقل لكل درس داخل صفحته وفق التدرج الوزاري الرسمي.
+            </p>
+          </GlassCard>
+
+          {selectedLessonReview ? (
+            <SingleLessonQuickSummaryCard
+              rev={selectedLessonReview}
+              onOpenLesson={() =>
+                openLessonReader(
+                  selectedStudyLevel,
+                  selectedLessonReview.lessonId || selectedExtraLessonId,
+                )
+              }
+            />
+          ) : (
+            <GlassCard className="p-6 text-center text-xs">
+              <span style={{ color: 'var(--text-secondary)' }}>
+                لا يوجد ملخص سريع لهذا الدرس بعد.
+              </span>
             </GlassCard>
-          ))}
+          )}
         </div>
       )}
 
@@ -790,8 +1201,11 @@ export const IslamicLessonReaderScreen: React.FC = () => {
   const { playFeedback } = useTheme();
 
   const [lessons, setLessons] = useState<IslamicCurriculumLesson[]>([]);
+  const [readerExtras, setReaderExtras] = useState<IslamicStudyExtras | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'lesson' | 'map' | 'rulings' | 'qcm' | 'bac'>('lesson');
+  const [activeTab, setActiveTab] = useState<
+    'lesson' | 'summary' | 'flashcards' | 'map' | 'rulings' | 'qcm' | 'bac'
+  >('lesson');
   const [fontScale, setFontScale] = useState<ReaderFontScale>(() => getReaderFontScale());
   const [done, setDone] = useState(false);
   const [fav, setFav] = useState(false);
@@ -817,10 +1231,14 @@ export const IslamicLessonReaderScreen: React.FC = () => {
     setMapViewMode(selectedStudyLevel === 3 ? 'image' : 'interactive');
     setZoomedMapOpen(false);
 
-    loadIslamicLevelLessons(selectedStudyLevel, { forceRefresh: readerSyncVersion > 0 })
-      .then((list) => {
+    Promise.all([
+      loadIslamicLevelLessons(selectedStudyLevel, { forceRefresh: readerSyncVersion > 0 }),
+      loadIslamicStudyExtras(),
+    ])
+      .then(([list, extrasData]) => {
         if (!active) return;
         setLessons(list);
+        setReaderExtras(extrasData);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -836,6 +1254,18 @@ export const IslamicLessonReaderScreen: React.FC = () => {
 
   const currentIdx = lessons.findIndex((l) => l.id === selectedLessonId);
   const lesson = currentIdx >= 0 ? lessons[currentIdx] : lessons[0];
+
+  const lessonReview = useMemo(() => {
+    if (!lesson || !readerExtras) return null;
+    const list = readerExtras.review[String(selectedStudyLevel) as '1' | '2' | '3'] || [];
+    return list.find((r) => r.lessonId === lesson.id) || null;
+  }, [lesson, readerExtras, selectedStudyLevel]);
+
+  const lessonFlashcards = useMemo(() => {
+    if (!lesson || !readerExtras) return [];
+    const list = readerExtras.flashcards[String(selectedStudyLevel) as '1' | '2' | '3'] || [];
+    return list.filter((c) => c.lessonId === lesson.id);
+  }, [lesson, readerExtras, selectedStudyLevel]);
 
   // ملاحظة حرجة: يجب استدعاء جميع React Hooks قبل أي return شرطي لمنع خطأ React #310
   const mappedChallengeGroup = useMemo(() => {
@@ -1015,6 +1445,7 @@ export const IslamicLessonReaderScreen: React.FC = () => {
       </div>
 
       <IslamicArchBanner
+        backgroundImage="/images/portals/lessons-hub.webp"
         badge={`الوحدة ${String(lesson.id).padStart(2, '0')} • ${TERM_LABELS[lesson.term] || 'الفصل الدراسي'}`}
         title={lessonBody.fullTitle || lessonBody.title || lesson.display}
         subtitle={`إعداد وإشراف: الأستاذ شارف زكرياء${lessonBody.field ? ` • الميدان: ${lessonBody.field}` : ''}`}
@@ -1044,11 +1475,23 @@ export const IslamicLessonReaderScreen: React.FC = () => {
         </div>
       </IslamicArchBanner>
 
-      {/* تبويبات أقسام الدرس */}
+      {/* تبويبات أقسام الدرس — مع تبويبي «ملخص سريع» و«استذكار» مستقلّين لهذا الدرس فقط */}
       <div className="flex flex-wrap items-center gap-1.5">
         {(
           [
             ['lesson', 'متن الدرس', <BookOpen className="w-3.5 h-3.5" />],
+            ...(lessonReview
+              ? [['summary', 'ملخص سريع', <FileText className="w-3.5 h-3.5" />] as const]
+              : []),
+            ...(lessonFlashcards.length > 0
+              ? [
+                  [
+                    'flashcards',
+                    `استذكار (${lessonFlashcards.length})`,
+                    <RotateCw className="w-3.5 h-3.5" />,
+                  ] as const,
+                ]
+              : []),
             ['map', 'المخطط الذهني', <GitBranch className="w-3.5 h-3.5" />],
             ...(hasRulings
               ? [['rulings', 'الأحكام والفوائد', <ListChecks className="w-3.5 h-3.5" />] as const]
@@ -1097,86 +1540,287 @@ export const IslamicLessonReaderScreen: React.FC = () => {
       </div>
 
       {/* محتوى التبويب المختار */}
-      {activeTab === 'lesson' && (
-        <div className="space-y-3.5">
-          {lessonBody.kind === 'blocks'
-            ? safeBlocks.map((block, bIdx) => (
-                <GlassCard key={bIdx} className="p-4 space-y-2.5">
-                  <h3
-                    className="font-display text-sm sm:text-base font-extrabold pr-3 border-r-4"
-                    style={{
-                      borderRightColor: 'var(--accent-islamic)',
-                      color: 'var(--accent-islamic-text)',
-                    }}
-                  >
-                    {block?.title || ''}
-                  </h3>
-                  <RichIslamicText
-                    text={(Array.isArray(block?.lines) ? block.lines : []).join('\n')}
-                    fontScale={fontScale}
-                  />
-                </GlassCard>
-              ))
-            : safeSections.map((sec, sIdx) => (
-                <GlassCard key={sIdx} className="p-4 space-y-2.5">
-                  <div
-                    className="pr-3 border-r-4"
-                    style={{ borderRightColor: 'var(--accent-islamic)' }}
-                  >
+      {activeTab === 'lesson' && (() => {
+        const primaryBlocks = safeBlocks.filter((b) => !isDetailedExplanationTitle(b?.title));
+        const explanationBlocks =
+          primaryBlocks.length > 0
+            ? safeBlocks.filter((b) => isDetailedExplanationTitle(b?.title))
+            : [];
+        const orderedPrimaryBlocks =
+          primaryBlocks.length > 0 ? primaryBlocks : safeBlocks;
+
+        const primarySections = safeSections.filter((s) => !isDetailedExplanationTitle(s?.title));
+        const explanationSections =
+          primarySections.length > 0
+            ? safeSections.filter((s) => isDetailedExplanationTitle(s?.title))
+            : [];
+        const orderedPrimarySections =
+          primarySections.length > 0 ? primarySections : safeSections;
+
+        return (
+          <div className="space-y-3.5">
+            {/* 1. السندات الشرعية والعناصر الرسمية المنظّمة للدرس أولاً */}
+            {lessonBody.kind === 'blocks'
+              ? orderedPrimaryBlocks.map((block, bIdx) => (
+                  <GlassCard key={`p-${bIdx}`} className="p-4 space-y-2.5">
                     <h3
-                      className="font-display text-sm sm:text-base font-extrabold"
+                      className="font-display text-sm sm:text-base font-extrabold pr-3 border-r-4"
+                      style={{
+                        borderRightColor: 'var(--accent-islamic)',
+                        color: 'var(--accent-islamic-text)',
+                      }}
+                    >
+                      {block?.title || ''}
+                    </h3>
+                    <RichIslamicText
+                      text={(Array.isArray(block?.lines) ? block.lines : []).join('\n')}
+                      fontScale={fontScale}
+                    />
+                  </GlassCard>
+                ))
+              : orderedPrimarySections.map((sec, sIdx) => (
+                  <GlassCard key={`ps-${sIdx}`} className="p-4 space-y-2.5">
+                    <div
+                      className="pr-3 border-r-4"
+                      style={{ borderRightColor: 'var(--accent-islamic)' }}
+                    >
+                      <h3
+                        className="font-display text-sm sm:text-base font-extrabold"
+                        style={{ color: 'var(--accent-islamic-text)' }}
+                      >
+                        {sec?.title || ''}
+                      </h3>
+                      {sec?.subtitle && (
+                        <p className="text-[11px]" style={{ color: 'var(--accent-gold-text)' }}>
+                          {sec.subtitle}
+                        </p>
+                      )}
+                    </div>
+                    <RichIslamicText text={sec?.content || ''} fontScale={fontScale} />
+                  </GlassCard>
+                ))}
+
+            {safeTables.map((tbl, tIdx) => (
+              <IslamicComparisonTableView key={tIdx} table={tbl} />
+            ))}
+
+            {/* 2. شريط الوصول السريع للملخص السريع والاستذكار الخاص بهذا الدرس */}
+            {(lessonReview || lessonFlashcards.length > 0) && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {lessonReview && (
+                  <GlassCard
+                    goldBorder
+                    onClick={() => {
+                      setActiveTab('summary');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="p-3.5 flex items-center justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: 'var(--accent-gold-soft)',
+                          borderColor: 'var(--border-gold)',
+                          color: 'var(--accent-gold-text)',
+                        }}
+                      >
+                        <FileText className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-display text-xs font-extrabold">
+                          الملخص السريع لهذا الدرس
+                        </div>
+                        <div className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                          6 محاور مرتبة وفق التدرج الوزاري
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      className="text-[11px] font-bold shrink-0"
+                      style={{ color: 'var(--accent-gold-text)' }}
+                    >
+                      عرض ←
+                    </span>
+                  </GlassCard>
+                )}
+
+                {lessonFlashcards.length > 0 && (
+                  <GlassCard
+                    goldBorder
+                    onClick={() => {
+                      setActiveTab('flashcards');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="p-3.5 flex items-center justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: 'var(--accent-islamic-soft)',
+                          borderColor: 'var(--accent-islamic-border)',
+                          color: 'var(--accent-islamic-text)',
+                        }}
+                      >
+                        <RotateCw className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-display text-xs font-extrabold">
+                          استذكار خاص بهذا الدرس
+                        </div>
+                        <div className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                          {lessonFlashcards.length} بطاقة مراجعة تفاعلية متنوعة
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      className="text-[11px] font-bold shrink-0"
                       style={{ color: 'var(--accent-islamic-text)' }}
                     >
-                      {sec?.title || ''}
-                    </h3>
-                    {sec?.subtitle && (
-                      <p className="text-[11px]" style={{ color: 'var(--accent-gold-text)' }}>
-                        {sec.subtitle}
-                      </p>
-                    )}
+                      ابدأ ←
+                    </span>
+                  </GlassCard>
+                )}
+              </div>
+            )}
+
+            {/* بطاقة اختبر فهمك في هذا الدرس */}
+            <GlassCard goldBorder className="p-4 space-y-2.5">
+              <div className="flex items-start justify-between gap-2 flex-wrap">
+                <div className="space-y-0.5">
+                  <div
+                    className="text-[11px] font-bold flex items-center gap-1"
+                    style={{ color: 'var(--accent-gold-text)' }}
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>
+                      {mappedChallengeGroup
+                        ? `مجموعة التحدي ${mappedChallengeGroup.code} • ${mappedChallengeGroup.questionCount} سؤالاً`
+                        : hasQcm
+                          ? `تدريب تفاعلي فوري • ${lesson.qcm?.length} سؤالاً`
+                          : 'تقييم ومراجعة الدرس'}
+                    </span>
                   </div>
-                  <RichIslamicText text={sec?.content || ''} fontScale={fontScale} />
-                </GlassCard>
-              ))}
+                  <h4
+                    className="font-display text-sm font-extrabold"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    هل أتممت استيعاب هذا الدرس؟
+                  </h4>
+                  <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    اختبر معلوماتك الآن مع التصحيح والتعليل التربوي وإرسال نتيجتك للأستاذ شارف زكرياء.
+                  </p>
+                </div>
+              </div>
+              <ActionButton variant="gold" fullWidth onClick={handleTestUnderstanding}>
+                <Sparkles className="w-4 h-4" />
+                <span>اختبر فهمك في هذا الدرس</span>
+              </ActionButton>
+            </GlassCard>
 
-          {safeTables.map((tbl, tIdx) => (
-            <IslamicComparisonTableView key={tIdx} table={tbl} />
-          ))}
-
-          {/* بطاقة اختبر فهمك في هذا الدرس */}
-          <GlassCard goldBorder className="p-4 space-y-2.5">
-            <div className="flex items-start justify-between gap-2 flex-wrap">
-              <div className="space-y-0.5">
-                <div
-                  className="text-[11px] font-bold flex items-center gap-1"
-                  style={{ color: 'var(--accent-gold-text)' }}
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>
-                    {mappedChallengeGroup
-                      ? `مجموعة التحدي ${mappedChallengeGroup.code} • ${mappedChallengeGroup.questionCount} سؤالاً`
-                      : hasQcm
-                        ? `تدريب تفاعلي فوري • ${lesson.qcm?.length} سؤالاً`
-                        : 'تقييم ومراجعة الدرس'}
+            {/* 3. في آخر الدرس: الشرح التفصيلي والشرح المرئي (فيديو يوتيوب المدمج) */}
+            {(explanationBlocks.length > 0 ||
+              explanationSections.length > 0 ||
+              (lesson.youtubeId && lesson.youtubeTitle && lesson.youtubeChannel)) && (
+              <div
+                className="space-y-3 pt-3 border-t"
+                style={{ borderColor: 'var(--border-gold)' }}
+              >
+                <div className="flex items-center justify-between gap-2 px-0.5">
+                  <h3
+                    className="font-display text-sm sm:text-base font-extrabold flex items-center gap-2"
+                    style={{ color: 'var(--accent-gold-text)' }}
+                  >
+                    <PlayCircle className="w-4 h-4 text-red-500" />
+                    <span>الشرح التفصيلي والمرئي للدرس</span>
+                  </h3>
+                  <span
+                    className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
+                    style={{
+                      backgroundColor: 'var(--bg-surface-subtle)',
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    خاتمة الدرس
                   </span>
                 </div>
-                <h4
-                  className="font-display text-sm font-extrabold"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  هل أتممت استيعاب هذا الدرس؟
-                </h4>
-                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                  اختبر معلوماتك الآن مع التصحيح والتعليل التربوي وإرسال نتيجتك للأستاذ شارف زكرياء.
-                </p>
+
+                {explanationBlocks.map((block, bIdx) => (
+                  <GlassCard key={`exp-${bIdx}`} className="p-4 space-y-2.5">
+                    <h4
+                      className="font-display text-sm sm:text-base font-extrabold pr-3 border-r-4"
+                      style={{
+                        borderRightColor: 'var(--accent-gold)',
+                        color: 'var(--accent-gold-text)',
+                      }}
+                    >
+                      {block?.title || ''}
+                    </h4>
+                    <RichIslamicText
+                      text={(Array.isArray(block?.lines) ? block.lines : []).join('\n')}
+                      fontScale={fontScale}
+                    />
+                  </GlassCard>
+                ))}
+
+                {explanationSections.map((sec, sIdx) => (
+                  <GlassCard key={`exps-${sIdx}`} className="p-4 space-y-2.5">
+                    <div
+                      className="pr-3 border-r-4"
+                      style={{ borderRightColor: 'var(--accent-gold)' }}
+                    >
+                      <h4
+                        className="font-display text-sm sm:text-base font-extrabold"
+                        style={{ color: 'var(--accent-gold-text)' }}
+                      >
+                        {sec?.title || ''}
+                      </h4>
+                      {sec?.subtitle && (
+                        <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                          {sec.subtitle}
+                        </p>
+                      )}
+                    </div>
+                    <RichIslamicText text={sec?.content || ''} fontScale={fontScale} />
+                  </GlassCard>
+                ))}
+
+                {lesson.youtubeId && lesson.youtubeTitle && lesson.youtubeChannel && (
+                  <LessonYouTubeCard
+                    youtubeId={lesson.youtubeId}
+                    youtubeUrl={lesson.youtubeUrl}
+                    youtubeTitle={lesson.youtubeTitle}
+                    youtubeChannel={lesson.youtubeChannel}
+                    badgeLabel="شرح الدرس بالفيديو (مدمج)"
+                  />
+                )}
               </div>
-            </div>
-            <ActionButton variant="gold" fullWidth onClick={handleTestUnderstanding}>
-              <Sparkles className="w-4 h-4" />
-              <span>اختبر فهمك في هذا الدرس</span>
-            </ActionButton>
-          </GlassCard>
+            )}
+          </div>
+        );
+      })()}
+
+      {activeTab === 'summary' && (
+        <div className="space-y-3">
+          {lessonReview ? (
+            <SingleLessonQuickSummaryCard rev={lessonReview} />
+          ) : (
+            <GlassCard className="p-6 text-center text-xs">
+              <span style={{ color: 'var(--text-secondary)' }}>
+                لا يتوفر ملخص سريع لهذا الدرس حالياً.
+              </span>
+            </GlassCard>
+          )}
         </div>
+      )}
+
+      {activeTab === 'flashcards' && (
+        <SingleLessonFlashcardsDeck
+          cards={lessonFlashcards}
+          lessonTitle={lesson.display}
+        />
       )}
 
       {activeTab === 'map' && (

@@ -35,7 +35,7 @@ import { getTelegramContext } from './telegram';
 
 const SESSION_TOKEN_KEY = 'bac_islamiya_jwt';
 const LOCAL_DB_KEY = 'bac_islamiya_local_db_v1';
-const SCHOOL_DEFAULT = 'ثانوية الشهيد محمد الطاهر قدوري – عين التوتة';
+const SCHOOL_DEFAULT = '';
 
 interface LocalDatabase {
   students: Record<string, StudentProfile>;

@@ -74,18 +74,40 @@ export interface IslamicCurriculumLesson {
   bac?: IslamicBacItem[];
   applications?: IslamicAssessmentItem[];
   exams?: IslamicAssessmentItem[];
+  youtubeUrl?: string;
+  youtubeId?: string;
+  youtubeTitle?: string;
+  youtubeChannel?: string;
 }
 
+export type FlashcardCategory =
+  | 'تعريفات'
+  | 'أقسام وأنواع'
+  | 'شروط وأركان'
+  | 'وسائل وأسباب'
+  | 'آثار ومقاصد'
+  | 'أدلة وشواهد'
+  | 'مقارنات ومنهجية'
+  | 'أحكام وفوائد';
+
 export interface IslamicFlashcard {
+  lessonId?: number;
+  lessonTitle?: string;
+  category?: FlashcardCategory;
   question: string;
   answer: string;
 }
 
 export interface IslamicReviewCard {
+  lessonId?: number;
   lessonTitle: string;
+  taarifat?: string;
+  dalil?: string;
+  coreElements?: string;
+  effectsAndMaqasid?: string;
+  distinctionsAndTips?: string;
   ahkam?: string;
   fawaid?: string;
-  taarifat?: string;
 }
 
 export interface IslamicStudyExtras {

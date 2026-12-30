@@ -174,6 +174,7 @@ export const TrapHunterPage: React.FC = () => {
       </div>
 
       <IslamicArchBanner
+        backgroundImage="/images/portals/traps-hunter.webp"
         badge={`منهجية البكالوريا • ${TRAP_HUNTER_EXERCISES.length} تمريناً تطبيقياً`}
         title="تدريب صيد الفخاخ المنهجية"
         subtitle="اكتشف الأخطاء المنهجية الشائعة في إجابات التلاميذ وتعلّم القاعدة الذهبية لتفادي ضياع النقاط يوم الامتحان!"

@@ -57,8 +57,14 @@ if (!manifestXml.includes('android:largeHeap')) {
     '<application\n        android:largeHeap="true"',
   );
 }
+if (!manifestXml.includes('android:hardwareAccelerated')) {
+  manifestXml = manifestXml.replace(
+    '<application',
+    '<application\n        android:hardwareAccelerated="true"',
+  );
+}
 fs.writeFileSync(manifestPath, manifestXml, 'utf-8');
-console.log('✓ Verified android:supportsRtl="true" and android:largeHeap="true" in AndroidManifest.xml');
+console.log('✓ Verified android:supportsRtl="true", android:largeHeap="true", and android:hardwareAccelerated="true" in AndroidManifest.xml');
 
 // 3. Apply dark royal background (#0B1120) & matching system bar theme in styles.xml
 if (fs.existsSync(stylesPath)) {
