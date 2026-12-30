@@ -1,5 +1,5 @@
-const APP_CACHE = 'islamic-secondary-shell-v1.3.0';
-const MEDIA_CACHE = 'islamic-secondary-media-v2';
+const APP_CACHE = 'islamic-secondary-shell-v1.4.0';
+const MEDIA_CACHE = 'islamic-secondary-media-v3';
 const DATA_CACHE = 'islamic-secondary-data-v1';
 
 const PRECACHE_URLS = [
@@ -13,7 +13,7 @@ const PRECACHE_URLS = [
   '/images/portals/welcome-hero.webp',
   '/images/portals/islamic-makkah.webp',
   '/images/portals/challenges-hub.webp',
-  '/images/portals/lessons-hub.webp',
+  '/images/portals/lessons-islamic-library.webp',
   '/images/portals/pdfs-hub.webp',
   '/images/portals/bac-annals.webp',
   '/images/portals/audio-reels.webp',
@@ -25,9 +25,12 @@ const PRECACHE_URLS = [
   '/images/portals/challenge-fiqh.webp',
   '/images/portals/challenge-society.webp',
   '/images/portals/challenge-comprehensive.webp',
-  '/images/portals/leaderboard-hub.webp',
+  '/images/portals/leaderboard-medals.webp',
   '/images/portals/certificates-hub.webp',
   '/images/portals/mindmaps-hub.webp',
+  '/images/books/book-cover-emerald.webp',
+  '/images/books/book-cover-navy.webp',
+  '/assets/islamic/docs/summary-3as-charef.pdf',
 ];
 
 self.addEventListener('install', (event) => {

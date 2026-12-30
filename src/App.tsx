@@ -1,44 +1,75 @@
-import React from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { AppProvider, useApp } from './app/AppContext';
 import { ThemeProvider } from './app/ThemeContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { LoadingSkeletonList } from './components/GlassUI';
 import { AmbientBackground } from './components/MicroInteractions';
 import { AppLayout } from './layouts/AppLayout';
-import {
-  AdminDashboardScreen,
-  AdminQuestionsScreen,
-} from './pages/AdminPages';
-import { DuelPage } from './pages/DuelPage';
-import { EducationalReelsPage } from './pages/EducationalReelsPage';
-import {
-  ExamDetailsScreen,
-  GroupsAndCustomScreen,
-} from './pages/ExamCatalogPages';
-import {
-  ActiveExamScreen,
-  ExamResultScreen,
-  ExamReviewScreen,
-} from './pages/ExamSessionPages';
-import { IslamicBacAnnalsPage } from './pages/IslamicBacAnnalsPage';
-import {
-  IslamicLessonReaderScreen,
-  IslamicLessonsScreen,
-} from './pages/IslamicLessonsPages';
-import { IslamicTermExamsPage } from './pages/IslamicTermExamsPage';
-import { MistakesBankPage } from './pages/MistakesBankPage';
 import {
   HomeScreen,
   IslamicHomeScreen,
   RegisterScreen,
   SplashScreen,
 } from './pages/OnboardingAndHome';
-import {
-  AboutScreen,
-  AchievementsScreen,
-  CertificatesScreen,
-  LeaderboardScreen,
-} from './pages/StudentProgressPages';
-import { TrapHunterPage } from './pages/TrapHunterPage';
+import { pageLoaders, scheduleIdlePrefetch } from './utils/prefetch';
+
+const AdminDashboardScreen = lazy(() =>
+  pageLoaders.AdminPages().then((m) => ({ default: m.AdminDashboardScreen })),
+);
+const AdminQuestionsScreen = lazy(() =>
+  pageLoaders.AdminPages().then((m) => ({ default: m.AdminQuestionsScreen })),
+);
+const DuelPage = lazy(() =>
+  pageLoaders.DuelPage().then((m) => ({ default: m.DuelPage })),
+);
+const EducationalReelsPage = lazy(() =>
+  pageLoaders.EducationalReelsPage().then((m) => ({ default: m.EducationalReelsPage })),
+);
+const GroupsAndCustomScreen = lazy(() =>
+  pageLoaders.ExamCatalogPages().then((m) => ({ default: m.GroupsAndCustomScreen })),
+);
+const ExamDetailsScreen = lazy(() =>
+  pageLoaders.ExamCatalogPages().then((m) => ({ default: m.ExamDetailsScreen })),
+);
+const ActiveExamScreen = lazy(() =>
+  pageLoaders.ExamSessionPages().then((m) => ({ default: m.ActiveExamScreen })),
+);
+const ExamResultScreen = lazy(() =>
+  pageLoaders.ExamSessionPages().then((m) => ({ default: m.ExamResultScreen })),
+);
+const ExamReviewScreen = lazy(() =>
+  pageLoaders.ExamSessionPages().then((m) => ({ default: m.ExamReviewScreen })),
+);
+const IslamicBacAnnalsPage = lazy(() =>
+  pageLoaders.IslamicBacAnnalsPage().then((m) => ({ default: m.IslamicBacAnnalsPage })),
+);
+const IslamicLessonsScreen = lazy(() =>
+  pageLoaders.IslamicLessonsPages().then((m) => ({ default: m.IslamicLessonsScreen })),
+);
+const IslamicLessonReaderScreen = lazy(() =>
+  pageLoaders.IslamicLessonsPages().then((m) => ({ default: m.IslamicLessonReaderScreen })),
+);
+const IslamicTermExamsPage = lazy(() =>
+  pageLoaders.IslamicTermExamsPage().then((m) => ({ default: m.IslamicTermExamsPage })),
+);
+const MistakesBankPage = lazy(() =>
+  pageLoaders.MistakesBankPage().then((m) => ({ default: m.MistakesBankPage })),
+);
+const LeaderboardScreen = lazy(() =>
+  pageLoaders.StudentProgressPages().then((m) => ({ default: m.LeaderboardScreen })),
+);
+const AchievementsScreen = lazy(() =>
+  pageLoaders.StudentProgressPages().then((m) => ({ default: m.AchievementsScreen })),
+);
+const CertificatesScreen = lazy(() =>
+  pageLoaders.StudentProgressPages().then((m) => ({ default: m.CertificatesScreen })),
+);
+const AboutScreen = lazy(() =>
+  pageLoaders.StudentProgressPages().then((m) => ({ default: m.AboutScreen })),
+);
+const TrapHunterPage = lazy(() =>
+  pageLoaders.TrapHunterPage().then((m) => ({ default: m.TrapHunterPage })),
+);
 
 const ScreenRouter: React.FC = () => {
   const {
@@ -50,6 +81,10 @@ const ScreenRouter: React.FC = () => {
     unreadVisitsCount,
     student,
   } = useApp();
+
+  useEffect(() => {
+    scheduleIdlePrefetch();
+  }, []);
 
   const hideChrome =
     currentScreen === 'splash' ||
@@ -126,7 +161,9 @@ const ScreenRouter: React.FC = () => {
           resetKey={currentScreen}
           onGoHome={() => navigate('home')}
         >
-          {renderScreen()}
+          <Suspense fallback={<LoadingSkeletonList count={3} />}>
+            {renderScreen()}
+          </Suspense>
         </ErrorBoundary>
       </AppLayout>
     </>

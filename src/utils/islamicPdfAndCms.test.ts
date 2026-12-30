@@ -69,7 +69,7 @@ describe('Arabic RTL PDF Export & Admin Live Curriculum CMS', () => {
   });
 
   it('builds valid RTL HTML print blocks with page-break protection for all 3 levels (3AS, 2AS, 1AS)', async () => {
-    expect(PDF_BRAND_HEADER).toBe('منصة العلوم الإسلامية للتعليم الثانوي — إعداد الأستاذ شارف زكرياء');
+    expect(PDF_BRAND_HEADER).toBe('إعداد وإشراف: الأستاذ شارف زكرياء');
     expect(sanitizePdfFilename('ملخص 3 ثانوي: العقيدة')).toBe('ملخص_3_ثانوي-_العقيدة.pdf');
 
     for (const lvl of [3, 2, 1] as const) {
@@ -84,6 +84,8 @@ describe('Arabic RTL PDF Export & Admin Live Curriculum CMS', () => {
       expect(combinedHtml).toContain('page-break-inside:avoid');
       expect(combinedHtml).toContain(sampleLesson.lesson.fullTitle || sampleLesson.lesson.title || sampleLesson.display);
       expect(combinedHtml).toContain('خلاصة المخطط الذهني للوحدة');
+      expect(combinedHtml).not.toContain('**');
+      expect(combinedHtml).not.toContain('###');
     }
 
     // Verify smart page-packing never overflows A4 content budget

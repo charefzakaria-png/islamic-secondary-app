@@ -92,11 +92,12 @@ export interface VisualPortalCardProps {
   minHeightClass?: string;
   compact?: boolean;
   onClick?: () => void;
+  onPrefetch?: () => void;
   className?: string;
   children?: React.ReactNode;
 }
 
-export const VisualPortalCard: React.FC<VisualPortalCardProps> = ({
+const VisualPortalCardInner: React.FC<VisualPortalCardProps> = ({
   imageSrc,
   imageAlt,
   imagePosition = 'center',
@@ -113,12 +114,20 @@ export const VisualPortalCard: React.FC<VisualPortalCardProps> = ({
   minHeightClass,
   compact = false,
   onClick,
+  onPrefetch,
   className = '',
   children,
 }) => {
   const { playFeedback } = useTheme();
   const { ripples, spawnRipple } = useRipple();
   const palette = ACCENT_GRADIENTS[accent];
+  const prefetchedRef = React.useRef(false);
+
+  const triggerPrefetch = () => {
+    if (!onPrefetch || prefetchedRef.current) return;
+    prefetchedRef.current = true;
+    onPrefetch();
+  };
 
   const objectPosClass =
     imagePosition === 'top'
@@ -141,6 +150,8 @@ export const VisualPortalCard: React.FC<VisualPortalCardProps> = ({
       <img
         src={imageSrc}
         alt={imageAlt}
+        width={800}
+        height={480}
         loading={priority ? 'eager' : 'lazy'}
         decoding={priority ? 'sync' : 'async'}
         {...(priority ? { fetchPriority: 'high' as const } : {})}
@@ -168,12 +179,12 @@ export const VisualPortalCard: React.FC<VisualPortalCardProps> = ({
           compact ? 'p-3.5 gap-2.5' : 'p-4 gap-3'
         }`}
       >
-        {/* الصف العلوي: الأيقونة والشارات الزجاجية */}
+        {/* الصف العلوي: الأيقونة والشارات */}
         <div className="flex items-start justify-between gap-2">
           <div
             className={`${
               compact ? 'w-9 h-9 rounded-xl' : 'w-11 h-11 rounded-2xl'
-            } border backdrop-blur-md flex items-center justify-center shrink-0 shadow-md`}
+            } border flex items-center justify-center shrink-0 shadow-md`}
             style={{
               backgroundColor: palette.iconBg,
               borderColor: palette.badgeBorder,
@@ -186,7 +197,7 @@ export const VisualPortalCard: React.FC<VisualPortalCardProps> = ({
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {badge && (
               <span
-                className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold rounded-full border px-2.5 py-0.5 backdrop-blur-md shadow-sm"
+                className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold rounded-full border px-2.5 py-0.5 shadow-sm"
                 style={{
                   backgroundColor: palette.badgeBg,
                   borderColor: palette.badgeBorder,
@@ -257,12 +268,14 @@ export const VisualPortalCard: React.FC<VisualPortalCardProps> = ({
         type="button"
         dir="rtl"
         onClick={handleClick}
+        onPointerEnter={triggerPrefetch}
+        onTouchStart={triggerPrefetch}
         style={{
           background: palette.fallback,
           borderColor: palette.border,
           boxShadow: 'var(--shadow-card)',
         }}
-        className={`tactile-press group relative w-full text-right overflow-hidden rounded-2xl border transition-all duration-300 ${heightCls} ${className}`}
+        className={`tactile-press group relative w-full text-right overflow-hidden rounded-2xl border transition-all duration-300 ${!priority ? 'cv-auto' : ''} ${heightCls} ${className}`}
       >
         {innerContent}
       </button>
@@ -277,9 +290,11 @@ export const VisualPortalCard: React.FC<VisualPortalCardProps> = ({
         borderColor: palette.border,
         boxShadow: 'var(--shadow-card)',
       }}
-      className={`group relative w-full text-right overflow-hidden rounded-2xl border transition-all duration-300 ${heightCls} ${className}`}
+      className={`group relative w-full text-right overflow-hidden rounded-2xl border transition-all duration-300 ${!priority ? 'cv-auto' : ''} ${heightCls} ${className}`}
     >
       {innerContent}
     </section>
   );
 };
+
+export const VisualPortalCard = React.memo(VisualPortalCardInner);

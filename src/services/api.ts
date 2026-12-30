@@ -35,6 +35,7 @@ import { getTelegramContext } from './telegram';
 
 const SESSION_TOKEN_KEY = 'bac_islamiya_jwt';
 const LOCAL_DB_KEY = 'bac_islamiya_local_db_v1';
+const BOOTSTRAP_CACHE_KEY = 'islamic_secondary_bootstrap_swr_v1';
 const SCHOOL_DEFAULT = '';
 
 interface LocalDatabase {
@@ -353,6 +354,53 @@ export interface BootstrapPayload {
   unreadVisitsCount: number;
 }
 
+function saveBootstrapCache(payload: BootstrapPayload): void {
+  try {
+    localStorage.setItem(BOOTSTRAP_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // تجاهل امتلاء التخزين المحلي
+  }
+}
+
+export function getCachedBootstrapSnapshot(): BootstrapPayload {
+  try {
+    const raw = localStorage.getItem(BOOTSTRAP_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as BootstrapPayload;
+      if (parsed && Array.isArray(parsed.groups) && parsed.groups.length > 0) {
+        return parsed;
+      }
+    }
+  } catch {
+    // Fallback آمن إلى الحالة الافتراضية المحلية
+  }
+
+  const publishedGroups = INITIAL_EXAM_GROUPS.filter((g) => g.isPublished)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((g) => ({ ...g, subject: 'islamic' as const }));
+
+  return {
+    role: 'student',
+    student: null,
+    groups: publishedGroups,
+    lessons: [],
+    results: [],
+    certificates: [],
+    leaderboard: [],
+    stats: {
+      completedExams: 0,
+      availableGroups: publishedGroups.length,
+      bestScore: 0,
+      lastScore: 0,
+      averageScore: 0,
+      averagePercent: 0,
+      rank: null,
+      totalParticipants: 0,
+    },
+    unreadVisitsCount: 0,
+  };
+}
+
 export async function bootstrapPlatform(): Promise<BootstrapPayload> {
   const tg = getTelegramContext();
 
@@ -548,7 +596,7 @@ export async function bootstrapPlatform(): Promise<BootstrapPayload> {
       ...localBundledCerts.filter((c) => !seenCertCodes.has(c.certCode)),
     ].sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
 
-    return {
+    const remotePayload: BootstrapPayload = {
       role: data.role,
       student,
       groups: groups.map((g) => ({ ...g, subject: 'islamic' as const })),
@@ -559,6 +607,8 @@ export async function bootstrapPlatform(): Promise<BootstrapPayload> {
       stats,
       unreadVisitsCount: data.role === 'admin' ? Number(authRes.unreadVisitsCount || 0) : 0,
     };
+    saveBootstrapCache(remotePayload);
+    return remotePayload;
   }
 
   const db = loadLocalDb();
@@ -620,7 +670,7 @@ export async function bootstrapPlatform(): Promise<BootstrapPayload> {
       ? (db.visits || []).filter((v) => !v.isRead && !v.isAdminVisit).length
       : 0;
 
-  return {
+  const localPayload: BootstrapPayload = {
     role,
     student,
     groups: publishedGroups,
@@ -631,6 +681,8 @@ export async function bootstrapPlatform(): Promise<BootstrapPayload> {
     stats,
     unreadVisitsCount: unreadLocalVisits,
   };
+  saveBootstrapCache(localPayload);
+  return localPayload;
 }
 
 function computeDashboardStats(

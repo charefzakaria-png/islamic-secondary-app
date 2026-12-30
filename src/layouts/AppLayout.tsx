@@ -14,6 +14,7 @@ import { ThemeControlsBar } from '../components/MicroInteractions';
 import { NetworkStatusPill } from '../components/NetworkStatusPill';
 import { PwaControls } from '../components/PwaControls';
 import { RemoteUpdateBanner } from '../components/RemoteUpdateBanner';
+import { prefetchScreen } from '../utils/prefetch';
 import type { SubjectId, UserRole } from '../types';
 
 export type ScreenId =
@@ -204,6 +205,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
                     currentScreen.startsWith('admin') ? 'home' : 'admin_dashboard',
                   );
                 }}
+                onPointerEnter={() => prefetchScreen('admin_dashboard')}
+                onTouchStart={() => prefetchScreen('admin_dashboard')}
                 className="tactile-press inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold border"
                 style={
                   currentScreen.startsWith('admin')
@@ -240,6 +243,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
                 playFeedback('tap');
                 onNavigate('about');
               }}
+              onPointerEnter={() => prefetchScreen('about')}
+              onTouchStart={() => prefetchScreen('about')}
               title="حول المنصة والأستاذ"
               className="tactile-press p-2 rounded-xl border"
               style={
@@ -308,6 +313,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
                   playFeedback('tap');
                   onNavigate(item.target);
                 }}
+                onPointerEnter={() => prefetchScreen(item.target)}
+                onTouchStart={() => prefetchScreen(item.target)}
                 style={{
                   color: item.isActive ? activeColor : 'var(--text-secondary)',
                 }}

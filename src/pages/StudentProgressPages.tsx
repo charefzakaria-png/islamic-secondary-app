@@ -42,7 +42,7 @@ export const LeaderboardScreen: React.FC = () => {
   return (
     <div className="space-y-4">
       <IslamicArchBanner
-        backgroundImage="/images/portals/leaderboard-hub.webp"
+        backgroundImage="/images/portals/leaderboard-medals.webp"
         badge="لوحة الشرف والتميز • Bac 2027"
         title="ترتيب التلاميذ المتفوقين"
         subtitle="يُرتّب التلاميذ دون تكرار حسب أعلى علامة محققة، ثم المعدل العام، ثم سرعة الإنجاز"

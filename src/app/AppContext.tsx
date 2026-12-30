@@ -1,9 +1,10 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ScreenId } from '../layouts/AppLayout';
 import {
   bootstrapPlatform,
   evaluateInstantAnswer,
   finishAndGradeAttempt,
+  getCachedBootstrapSnapshot,
   getResultWithReview,
   loginAdminWithPasscode,
   persistAnswer,
@@ -88,19 +89,30 @@ const EMPTY_STATS: StudentDashboardStats = {
 };
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [loading, setLoading] = useState(true);
+  const initialSnapshot = useMemo(() => getCachedBootstrapSnapshot(), []);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [currentScreen, setCurrentScreen] = useState<ScreenId>('splash');
+  const [currentScreen, setCurrentScreen] = useState<ScreenId>(() =>
+    extractDuelCodeFromUrl() ? 'duel' : 'splash',
+  );
   const [activeSubject, setActiveSubjectState] = useState<SubjectId>('islamic');
-  const [role, setRole] = useState<UserRole>('student');
-  const [unreadVisitsCount, setUnreadVisitsCount] = useState<number>(0);
-  const [student, setStudent] = useState<StudentProfile | null>(null);
-  const [groups, setGroups] = useState<ExamGroup[]>([]);
-  const [lessons, setLessons] = useState<LessonAvailability[]>([]);
-  const [results, setResults] = useState<ExamResult[]>([]);
-  const [certificates, setCertificates] = useState<CertificateRecord[]>([]);
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
-  const [stats, setStats] = useState<StudentDashboardStats>(EMPTY_STATS);
+  const [role, setRole] = useState<UserRole>(initialSnapshot.role);
+  const [unreadVisitsCount, setUnreadVisitsCount] = useState<number>(
+    initialSnapshot.unreadVisitsCount,
+  );
+  const [student, setStudent] = useState<StudentProfile | null>(initialSnapshot.student);
+  const [groups, setGroups] = useState<ExamGroup[]>(initialSnapshot.groups);
+  const [lessons, setLessons] = useState<LessonAvailability[]>(initialSnapshot.lessons);
+  const [results, setResults] = useState<ExamResult[]>(initialSnapshot.results);
+  const [certificates, setCertificates] = useState<CertificateRecord[]>(
+    initialSnapshot.certificates,
+  );
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>(
+    initialSnapshot.leaderboard,
+  );
+  const [stats, setStats] = useState<StudentDashboardStats>(
+    initialSnapshot.stats || EMPTY_STATS,
+  );
 
   const [selectedGroup, setSelectedGroup] = useState<ExamGroup | null>(null);
   const [selectedStudyLevel, setSelectedStudyLevel] = useState<StudyLevel>(3);
@@ -118,7 +130,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const navigate = useCallback((screen: ScreenId) => {
     setError(null);
-    setCurrentScreen(screen);
+    startTransition(() => {
+      setCurrentScreen(screen);
+    });
     if (screen === 'home' || screen === 'splash') {
       setTelegramThemeForSubject('islamic');
     } else if (

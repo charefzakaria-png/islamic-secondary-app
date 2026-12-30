@@ -4,7 +4,7 @@ import type {
   StudyTerm,
 } from '../types/islamicLibrary';
 
-export const PDF_BRAND_HEADER = 'منصة العلوم الإسلامية للتعليم الثانوي — إعداد الأستاذ شارف زكرياء';
+export const PDF_BRAND_HEADER = 'إعداد وإشراف: الأستاذ شارف زكرياء';
 
 const LEVEL_ARABIC_NAMES: Record<StudyLevel, string> = {
   3: 'السنة الثالثة ثانوي (بكالوريا)',
@@ -38,7 +38,10 @@ function escapeHtml(raw: string): string {
 }
 
 function formatTextHtml(raw: string): string {
-  return escapeHtml(raw)
+  const cleaned = String(raw || '')
+    .replace(/^#{1,4}\s*/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '«$1»');
+  return escapeHtml(cleaned)
     .replace(
       /(﴿[^﴾]+﴾)/g,
       '<span style="color:#065f46;font-weight:700;font-family:\'Amiri\',\'Cairo\',serif;">$1</span>',
@@ -81,6 +84,12 @@ export function buildLessonPrintBlocks(lesson: IslamicCurriculumLesson): Printab
         .map((line) => {
           const trimmed = String(line || '').trim();
           if (!trimmed) return '';
+          if (trimmed.startsWith('### ')) {
+            return `<div style="margin:7px 0 3px;font-size:12.5px;font-weight:800;color:#92400e;">${formatTextHtml(trimmed.slice(4))}</div>`;
+          }
+          if (trimmed.startsWith('## ')) {
+            return `<div style="margin:9px 0 4px;font-size:13px;font-weight:800;color:#065f46;border-bottom:1px solid #d1fae5;padding-bottom:2px;">${formatTextHtml(trimmed.slice(3))}</div>`;
+          }
           const isQuran = trimmed.includes('﴿') && trimmed.includes('﴾');
           const isHadith = trimmed.includes('«') && trimmed.includes('»');
           if (isQuran || isHadith) {

@@ -37,8 +37,6 @@ export const GlassCard: React.FC<GlassCardProps> = ({
       }}
       style={{
         background: goldBorder ? 'var(--bg-card-elevated)' : 'var(--bg-card)',
-        backdropFilter: 'blur(var(--card-blur))',
-        WebkitBackdropFilter: 'blur(var(--card-blur))',
         border: `1px solid ${borderStyle}`,
         boxShadow: 'var(--shadow-card)',
         color: 'var(--text-primary)',
@@ -130,6 +128,8 @@ export const IslamicArchBanner: React.FC<IslamicArchBannerProps> = ({
         src={resolvedImage}
         alt=""
         aria-hidden="true"
+        width={800}
+        height={480}
         loading="eager"
         decoding="async"
         className={`pointer-events-none absolute inset-0 w-full h-full object-cover ${objectPosClass}`}

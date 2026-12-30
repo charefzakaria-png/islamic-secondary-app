@@ -34,11 +34,11 @@ import { ParentsDuaCard } from '../components/ParentsDuaCard';
 import { SupervisorFooter } from '../components/RichIslamicContent';
 import { TeacherEncouragementBanner } from '../components/TeacherEncouragementBanner';
 import { VisualPortalCard } from '../components/VisualPortalCard';
-import { getIslamicChallengePortalVisual } from './ExamCatalogPages';
+import { getIslamicChallengePortalVisual } from '../utils/portalVisuals';
+import { prefetchScreen } from '../utils/prefetch';
 import { INITIAL_EXAM_GROUPS } from '../data/groups';
 import { ALL_INITIAL_QUESTIONS } from '../data/questions';
-import { EDUCATIONAL_REELS } from '../data/reels';
-import { TRAP_HUNTER_EXERCISES } from '../data/trapHunter';
+import { EDUCATIONAL_REELS_COUNT, TRAP_HUNTER_COUNT } from '../data/catalogCounts';
 import { getMistakesCount, subscribeMistakesBank } from '../services/mistakesBank';
 import { getTelegramContext } from '../services/telegram';
 import { getGradeAppreciation } from '../utils/formatters';
@@ -287,12 +287,13 @@ export const HomeScreen: React.FC = () => {
               </>
             }
             onClick={() => navigate('groups')}
+            onPrefetch={() => prefetchScreen('groups')}
           />
 
           {/* 2. الدروس والملخصات المنظمة */}
           <VisualPortalCard
-            imageSrc="/images/portals/lessons-hub.webp"
-            imageAlt="مكتبة الدروس والملخصات والمخططات"
+            imageSrc="/images/portals/lessons-islamic-library.webp"
+            imageAlt="مكتبة إسلامية تراثية — الدروس والملخصات والمخططات"
             priority
             accent="gold"
             minHeightClass="min-h-[176px]"
@@ -308,6 +309,7 @@ export const HomeScreen: React.FC = () => {
               </>
             }
             onClick={() => navigate('islamic_lessons')}
+            onPrefetch={() => prefetchScreen('islamic_lessons')}
           />
 
           {/* 3. بنك الفروض والاختبارات الفصلية */}
@@ -327,6 +329,7 @@ export const HomeScreen: React.FC = () => {
               </>
             }
             onClick={() => navigate('islamic_term_exams')}
+            onPrefetch={() => prefetchScreen('islamic_term_exams')}
           />
 
           {/* 4. حوليات ونماذج البكالوريا */}
@@ -346,6 +349,7 @@ export const HomeScreen: React.FC = () => {
               </>
             }
             onClick={() => navigate('islamic_bac_annals')}
+            onPrefetch={() => prefetchScreen('islamic_bac_annals')}
           />
         </div>
       </div>
@@ -371,10 +375,11 @@ export const HomeScreen: React.FC = () => {
             accent="gold"
             compact
             icon={<PlayCircle className="w-5 h-5" />}
-            badge={`${EDUCATIONAL_REELS.length} بطاقة صوتية`}
+            badge={`${EDUCATIONAL_REELS_COUNT} بطاقة صوتية`}
             title="ريلز المراجعة السريعة"
             description="تمرير عمودي وقراءة صوتية للآيات والأحكام والمنهجية"
             onClick={() => navigate('reels')}
+            onPrefetch={() => prefetchScreen('reels')}
           />
 
           <VisualPortalCard
@@ -387,6 +392,7 @@ export const HomeScreen: React.FC = () => {
             title="المبارزة الثنائية"
             description="تحدّ صديقك أو منافساً في العلوم الإسلامية"
             onClick={() => navigate('duel')}
+            onPrefetch={() => prefetchScreen('duel')}
           />
 
           <VisualPortalCard
@@ -395,10 +401,11 @@ export const HomeScreen: React.FC = () => {
             accent="amber"
             compact
             icon={<ShieldAlert className="w-5 h-5" />}
-            badge={`${TRAP_HUNTER_EXERCISES.length} فخاً`}
+            badge={`${TRAP_HUNTER_COUNT} فخاً`}
             title="صيد الفخاخ المنهجية"
             description="اكتشف أخطاء البكالوريا الشائعة وتعلّم القاعدة"
             onClick={() => navigate('trap_hunter')}
+            onPrefetch={() => prefetchScreen('trap_hunter')}
           />
 
           <VisualPortalCard
@@ -411,6 +418,7 @@ export const HomeScreen: React.FC = () => {
             title="بنك أخطائي الذكي"
             description="راجع أخطاءك السابقة حتى تتقنها مرتين متتاليتين"
             onClick={() => navigate('mistakes_bank')}
+            onPrefetch={() => prefetchScreen('mistakes_bank')}
           />
         </div>
       </div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { startTransition, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -21,13 +21,10 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { InteractiveMindMap } from '../components/InteractiveMindMap';
+import { IslamicLessonBookCard } from '../components/IslamicLessonBookCard';
 import { LessonYouTubeCard } from '../components/LessonYouTubeCard';
 import { SignedImageLightbox } from '../components/SignedImageLightbox';
 import { subscribeCurriculumUpdates } from '../services/curriculumCms';
-import {
-  exportFullLevelSummaryPdf,
-  exportLessonSummaryPdf,
-} from '../utils/islamicPdfExport';
 import { downloadSignedImage } from '../utils/signedImageDownload';
 import { useApp } from '../app/AppContext';
 import { useTheme } from '../app/ThemeContext';
@@ -583,12 +580,23 @@ export const IslamicLessonsScreen: React.FC = () => {
     [allReviews, selectedExtraLessonId],
   );
 
-  const handleToggleFavInList = (e: React.MouseEvent, lessonId: number) => {
-    e.stopPropagation();
-    playFeedback('tap');
-    toggleLessonFavorite(selectedStudyLevel, lessonId);
-    setFavMap(getFavoriteLessonsMap());
-  };
+  const handleToggleFavInList = useCallback(
+    (e: React.MouseEvent, lessonId: number) => {
+      e.stopPropagation();
+      playFeedback('tap');
+      toggleLessonFavorite(selectedStudyLevel, lessonId);
+      setFavMap(getFavoriteLessonsMap());
+    },
+    [playFeedback, selectedStudyLevel],
+  );
+
+  const handleOpenLessonFromBook = useCallback(
+    (lessonId: number) => {
+      playFeedback('tap');
+      openLessonReader(selectedStudyLevel, lessonId);
+    },
+    [playFeedback, openLessonReader, selectedStudyLevel],
+  );
 
   return (
     <div className="space-y-4">
@@ -619,7 +627,7 @@ export const IslamicLessonsScreen: React.FC = () => {
       </div>
 
       <IslamicArchBanner
-        backgroundImage="/images/portals/lessons-hub.webp"
+        backgroundImage="/images/portals/lessons-islamic-library.webp"
         badge="المنهاج الرسمي الجزائري • 3 مستويات"
         title="الدروس والملخصات المنظمة"
         subtitle="دروس مشكولة ومرتبة حسب التدرجات السنوية الرسمية مع ملخص سريع واستذكار وفيديو شرح مدمج لكل درس"
@@ -635,8 +643,10 @@ export const IslamicLessonsScreen: React.FC = () => {
               type="button"
               onClick={() => {
                 playFeedback('tap');
-                setSelectedStudyLevel(lvl.level as StudyLevel);
-                setTermFilter(0);
+                startTransition(() => {
+                  setSelectedStudyLevel(lvl.level as StudyLevel);
+                  setTermFilter(0);
+                });
               }}
               style={
                 active
@@ -733,6 +743,7 @@ export const IslamicLessonsScreen: React.FC = () => {
               playFeedback('tap');
               setPdfProgress('جاري تجهيز الملخص الشامل...');
               try {
+                const { exportFullLevelSummaryPdf } = await import('../utils/islamicPdfExport');
                 await exportFullLevelSummaryPdf(selectedStudyLevel, levelLessons, {
                   term: 0,
                   onProgress: (cur, tot) => setPdfProgress(`جاري إنشاء صفحة ${cur} من ${tot}...`),
@@ -768,6 +779,7 @@ export const IslamicLessonsScreen: React.FC = () => {
                   playFeedback('tap');
                   setPdfProgress(`تجهيز ${TERM_LABELS[t]}...`);
                   try {
+                    const { exportFullLevelSummaryPdf } = await import('../utils/islamicPdfExport');
                     await exportFullLevelSummaryPdf(selectedStudyLevel, levelLessons, {
                       term: t,
                       onProgress: (cur, tot) =>
@@ -796,18 +808,18 @@ export const IslamicLessonsScreen: React.FC = () => {
             style={{ borderColor: 'var(--border-subtle)' }}
           >
             <span style={{ color: 'var(--text-secondary)' }}>
-              النسخة المختصرة السريعة للأستاذ (PDF جاهز):
+              ملخص البكالوريا الشامل الجاهز للطباعة (18 وحدة • 3 فصول):
             </span>
             <a
-              href="/assets/islamic/docs/summary-3as-charef.pdf"
+              href="/assets/islamic/docs/summary-3as-charef.pdf?v=3.0.0"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => playFeedback('tap')}
-              className="font-bold hover:underline inline-flex items-center gap-1"
+              className="font-bold hover:underline inline-flex items-center gap-1 shrink-0"
               style={{ color: 'var(--accent-islamic-text)' }}
             >
               <Download className="w-3 h-3" />
-              <span>فتح الملف المرجعي</span>
+              <span>فتح ملف PDF الشامل</span>
             </a>
           </div>
         )}
@@ -835,7 +847,7 @@ export const IslamicLessonsScreen: React.FC = () => {
               type="button"
               onClick={() => {
                 playFeedback('tap');
-                setViewMode(mode);
+                startTransition(() => setViewMode(mode));
               }}
               style={
                 active
@@ -947,130 +959,32 @@ export const IslamicLessonsScreen: React.FC = () => {
             </div>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {filteredLessons.map((lesson) => {
               const key = `${selectedStudyLevel}:${lesson.id}`;
               const isDone = Boolean(doneMap[key]);
               const isFav = Boolean(favMap[key]);
 
               return (
-                <GlassCard
+                <IslamicLessonBookCard
                   key={lesson.id}
-                  goldBorder={isDone}
-                  onClick={() => openLessonReader(selectedStudyLevel, lesson.id)}
-                  className="p-3.5"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3 min-w-0">
-                      <div
-                        className="w-9 h-9 rounded-xl border flex items-center justify-center font-display text-xs font-extrabold shrink-0"
-                        style={
-                          isDone
-                            ? {
-                                backgroundColor: 'var(--success-bg)',
-                                borderColor: 'var(--success-border)',
-                                color: 'var(--success-badge)',
-                              }
-                            : {
-                                backgroundColor: 'var(--accent-islamic-soft)',
-                                borderColor: 'var(--accent-islamic-border)',
-                                color: 'var(--accent-islamic-text)',
-                              }
-                        }
-                      >
-                        {isDone ? (
-                          <CheckCircle2 className="w-4 h-4" />
-                        ) : (
-                          String(lesson.id).padStart(2, '0')
-                        )}
-                      </div>
-
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span
-                            className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
-                            style={{
-                              backgroundColor: 'var(--bg-surface-subtle)',
-                              borderColor: 'var(--border-subtle)',
-                              color: 'var(--text-secondary)',
-                            }}
-                          >
-                            {TERM_LABELS[lesson.term]}
-                          </span>
-                          {lesson.lesson.field && (
-                            <span
-                              className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                              style={{
-                                backgroundColor: 'var(--accent-gold-soft)',
-                                color: 'var(--accent-gold-text)',
-                              }}
-                            >
-                              {lesson.lesson.field}
-                            </span>
-                          )}
-                        </div>
-
-                        <h3 className="font-display text-sm font-bold leading-snug">
-                          {lesson.display}
-                        </h3>
-
-                        <div
-                          className="flex flex-wrap items-center gap-2 text-[11px]"
-                          style={{ color: 'var(--text-secondary)' }}
-                        >
-                          {lesson.qcm && lesson.qcm.length > 0 && (
-                            <span>• {lesson.qcm.length} سؤال QCM</span>
-                          )}
-                          {lesson.bac && lesson.bac.length > 0 && (
-                            <span style={{ color: 'var(--accent-gold-text)' }}>
-                              • {lesson.bac.length} سؤال بكالوريا
-                            </span>
-                          )}
-                          {lesson.exams && lesson.exams.length > 0 && (
-                            <span>• تطبيق ونموذج فرض</span>
-                          )}
-                          {lesson.youtubeId && (
-                            <span
-                              className="inline-flex items-center gap-0.5 font-semibold"
-                              style={{ color: '#EF4444' }}
-                            >
-                              <PlayCircle className="w-3 h-3" />
-                              <span>فيديو مدمج</span>
-                            </span>
-                          )}
-                          <span style={{ color: 'var(--accent-islamic-text)' }}>
-                            • ملخص واستذكار خاص
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={(e) => handleToggleFavInList(e, lesson.id)}
-                      aria-label={isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
-                      className="tactile-press p-2 rounded-xl border shrink-0"
-                      style={{
-                        backgroundColor: isFav ? 'var(--error-bg)' : 'var(--bg-surface-subtle)',
-                        borderColor: isFav ? 'var(--error-border)' : 'var(--border-subtle)',
-                        color: isFav ? 'var(--error-badge)' : 'var(--text-secondary)',
-                      }}
-                    >
-                      <Heart className="w-4 h-4" fill={isFav ? 'currentColor' : 'none'} />
-                    </button>
-                  </div>
-                </GlassCard>
+                  lesson={lesson}
+                  isDone={isDone}
+                  isFav={isFav}
+                  onOpen={handleOpenLessonFromBook}
+                  onToggleFav={handleToggleFavInList}
+                />
               );
             })}
-
-            {filteredLessons.length === 0 && (
-              <GlassCard className="p-6 text-center text-xs">
-                <span style={{ color: 'var(--text-secondary)' }}>
-                  لا توجد دروس تطابق معايير البحث أو التصفية الحالية.
-                </span>
-              </GlassCard>
-            )}
           </div>
+
+          {filteredLessons.length === 0 && (
+            <GlassCard className="p-6 text-center text-xs">
+              <span style={{ color: 'var(--text-secondary)' }}>
+                لا توجد دروس تطابق معايير البحث أو التصفية الحالية.
+              </span>
+            </GlassCard>
+          )}
         </>
       ) : viewMode === 'flashcards' ? (
         <div className="space-y-3">
@@ -1406,6 +1320,7 @@ export const IslamicLessonReaderScreen: React.FC = () => {
               playFeedback('tap');
               setLessonPdfBusy('PDF...');
               try {
+                const { exportLessonSummaryPdf } = await import('../utils/islamicPdfExport');
                 await exportLessonSummaryPdf(lesson, (c, t) =>
                   setLessonPdfBusy(`${c}/${t}`),
                 );
@@ -1445,7 +1360,7 @@ export const IslamicLessonReaderScreen: React.FC = () => {
       </div>
 
       <IslamicArchBanner
-        backgroundImage="/images/portals/lessons-hub.webp"
+        backgroundImage="/images/portals/lessons-islamic-library.webp"
         badge={`الوحدة ${String(lesson.id).padStart(2, '0')} • ${TERM_LABELS[lesson.term] || 'الفصل الدراسي'}`}
         title={lessonBody.fullTitle || lessonBody.title || lesson.display}
         subtitle={`إعداد وإشراف: الأستاذ شارف زكرياء${lessonBody.field ? ` • الميدان: ${lessonBody.field}` : ''}`}

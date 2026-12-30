@@ -1,7 +1,8 @@
+/* تحسين أداء GPU داخل Telegram WebView والهواتف المتوسطة:
+   استبدال backdrop-filter الثقيل على البطاقات القابلة للتمرير بأسطح شبه شفافة عالية التباين (60fps)
+   مع الإبقاء على blur خفيف فقط لشريط التنقل السفلي الثابت */
 .glass-card {
   background: var(--bg-card);
-  backdrop-filter: blur(var(--card-blur));
-  -webkit-backdrop-filter: blur(var(--card-blur));
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
   color: var(--text-primary);
@@ -9,17 +10,13 @@
 
 .glass-card-elevated {
   background: var(--bg-card-elevated);
-  backdrop-filter: blur(var(--card-blur));
-  -webkit-backdrop-filter: blur(var(--card-blur));
   border: 1px solid var(--border-gold);
   box-shadow: var(--shadow-card);
   color: var(--text-primary);
 }
 
 .glass-card-ivory {
-  background: rgba(250, 248, 245, 0.96);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(250, 248, 245, 0.97);
   border: 1px solid rgba(212, 175, 55, 0.42);
   color: #0F2A4A;
   box-shadow: 0 12px 32px -10px rgba(4, 47, 46, 0.28);
@@ -27,8 +24,6 @@
 
 .glass-pill {
   background: var(--bg-surface-subtle);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
 }
@@ -57,7 +52,7 @@
 
 .glass-nav {
   background: var(--bg-nav);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-top: 1px solid var(--border-subtle);
 }
