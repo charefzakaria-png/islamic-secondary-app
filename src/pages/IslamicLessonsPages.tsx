@@ -811,7 +811,7 @@ export const IslamicLessonsScreen: React.FC = () => {
               ملخص البكالوريا الشامل الجاهز للطباعة (18 وحدة • 3 فصول):
             </span>
             <a
-              href="/assets/islamic/docs/summary-3as-charef.pdf?v=3.0.0"
+              href="/assets/islamic/docs/summary-3as-charef.pdf?v=3.1.0"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => playFeedback('tap')}
@@ -960,7 +960,7 @@ export const IslamicLessonsScreen: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {filteredLessons.map((lesson) => {
+            {filteredLessons.map((lesson, idx) => {
               const key = `${selectedStudyLevel}:${lesson.id}`;
               const isDone = Boolean(doneMap[key]);
               const isFav = Boolean(favMap[key]);
@@ -969,6 +969,7 @@ export const IslamicLessonsScreen: React.FC = () => {
                 <IslamicLessonBookCard
                   key={lesson.id}
                   lesson={lesson}
+                  displayIndex={idx}
                   isDone={isDone}
                   isFav={isFav}
                   onOpen={handleOpenLessonFromBook}

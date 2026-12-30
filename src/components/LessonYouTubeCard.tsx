@@ -98,10 +98,10 @@ export const LessonYouTubeCard: React.FC<LessonYouTubeCardProps> = ({
             </div>
             <div className="space-y-1 max-w-sm">
               <h5 className="font-display text-xs sm:text-sm font-extrabold text-white">
-                فيديو الشرح يتطلب اتصالاً بالإنترنت
+                مشاهدة شرح الفيديو تتطلب اتصالاً بالإنترنت
               </h5>
               <p className="text-[11px] leading-relaxed text-slate-200">
-                أنت تتصفح الآن بدون إنترنت — بينما متن الدرس، المخطط التفاعلي، الملخص السريع، وبطاقات الاستذكار تعمل بالكامل أوفلاين ✓
+                مشاهدة شرح الفيديو تتطلب اتصالاً بالإنترنت، بينما الدرس والملخص والمخطط والاستذكار متاحة بالكامل أوفلاين ✓
               </p>
             </div>
             <button

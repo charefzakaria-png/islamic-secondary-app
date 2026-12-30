@@ -66,6 +66,148 @@ if (!manifestXml.includes('android:hardwareAccelerated')) {
 fs.writeFileSync(manifestPath, manifestXml, 'utf-8');
 console.log('✓ Verified android:supportsRtl="true", android:largeHeap="true", and android:hardwareAccelerated="true" in AndroidManifest.xml');
 
+// 2b. Ensure MainActivity.java supports fullscreen embedded YouTube video (onShowCustomView / onHideCustomView)
+const mainActivityPath = path.join(
+  rootDir,
+  'android',
+  'app',
+  'src',
+  'main',
+  'java',
+  'dz',
+  'charef',
+  'islamicsecondary',
+  'MainActivity.java',
+);
+const mainActivityJava = `package dz.charef.islamicsecondary;
+
+import android.content.pm.ActivityInfo;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.widget.FrameLayout;
+import androidx.activity.OnBackPressedCallback;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
+
+public class MainActivity extends BridgeActivity {
+    private View fullscreenView;
+    private WebChromeClient.CustomViewCallback fullscreenCallback;
+    private FrameLayout fullscreenContainer;
+    private int originalOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            WebView webView = this.bridge.getWebView();
+            WebSettings settings = webView.getSettings();
+            settings.setDomStorageEnabled(true);
+            settings.setMediaPlaybackRequiresUserGesture(false);
+
+            webView.setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
+                @Override
+                public void onShowCustomView(View view, CustomViewCallback callback) {
+                    if (fullscreenView != null) {
+                        callback.onCustomViewHidden();
+                        return;
+                    }
+
+                    fullscreenView = view;
+                    fullscreenCallback = callback;
+                    originalOrientation = getRequestedOrientation();
+
+                    fullscreenContainer = new FrameLayout(MainActivity.this);
+                    fullscreenContainer.setBackgroundColor(Color.BLACK);
+                    fullscreenContainer.addView(
+                        view,
+                        new FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                    );
+
+                    ViewGroup decor = (ViewGroup) getWindow().getDecorView();
+                    decor.addView(
+                        fullscreenContainer,
+                        new ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                    );
+
+                    hideSystemBarsForFullscreen(true);
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
+                }
+
+                @Override
+                public void onHideCustomView() {
+                    exitFullscreenVideo();
+                }
+            });
+        }
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (fullscreenView != null) {
+                    exitFullscreenVideo();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
+    }
+
+    private void exitFullscreenVideo() {
+        if (fullscreenView == null) {
+            return;
+        }
+        ViewGroup decor = (ViewGroup) getWindow().getDecorView();
+        if (fullscreenContainer != null) {
+            decor.removeView(fullscreenContainer);
+            fullscreenContainer = null;
+        }
+        fullscreenView = null;
+        if (fullscreenCallback != null) {
+            fullscreenCallback.onCustomViewHidden();
+            fullscreenCallback = null;
+        }
+        hideSystemBarsForFullscreen(false);
+        setRequestedOrientation(originalOrientation);
+    }
+
+    private void hideSystemBarsForFullscreen(boolean fullscreen) {
+        WindowInsetsControllerCompat controller =
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (controller == null) {
+            return;
+        }
+        if (fullscreen) {
+            controller.hide(WindowInsetsCompat.Type.systemBars());
+            controller.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            );
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars());
+        }
+    }
+}
+`;
+fs.mkdirSync(path.dirname(mainActivityPath), { recursive: true });
+fs.writeFileSync(mainActivityPath, mainActivityJava, 'utf-8');
+console.log('✓ Configured MainActivity.java with fullscreen WebChromeClient (onShowCustomView / onHideCustomView)');
+
 // 3. Apply dark royal background (#0B1120) & matching system bar theme in styles.xml
 if (fs.existsSync(stylesPath)) {
   let stylesXml = fs.readFileSync(stylesPath, 'utf-8');

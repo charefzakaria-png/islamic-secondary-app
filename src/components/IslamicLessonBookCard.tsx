@@ -2,8 +2,81 @@ import React from 'react';
 import { CheckCircle2, FileText, Heart, PlayCircle, RotateCw } from 'lucide-react';
 import type { IslamicCurriculumLesson } from '../types/islamicLibrary';
 
+export type IslamicBookColorId =
+  | 'emerald'
+  | 'navy'
+  | 'burgundy'
+  | 'teal'
+  | 'brown'
+  | 'olive'
+  | 'plum';
+
+export interface IslamicBookCoverTheme {
+  id: IslamicBookColorId;
+  arabicName: string;
+  src: string;
+  baseHex: string;
+  spineColor: string;
+}
+
+/**
+ * لوحة الألوان الإسلامية الفاخرة (7 أغلفة جلدية مُذهّبة متناغمة بـ 100% نقاء للزخرفة الذهبية)
+ */
+export const ISLAMIC_BOOK_PALETTE: readonly IslamicBookCoverTheme[] = [
+  {
+    id: 'emerald',
+    arabicName: 'الأخضر الزمردي العميق',
+    src: '/images/books/book-cover-emerald.webp',
+    baseHex: '#0E4D3A',
+    spineColor: '#F59E0B',
+  },
+  {
+    id: 'navy',
+    arabicName: 'الكحلي الملكي الداكن',
+    src: '/images/books/book-cover-navy.webp',
+    baseHex: '#102443',
+    spineColor: '#D97706',
+  },
+  {
+    id: 'burgundy',
+    arabicName: 'العنابي الياقوتي التراثي',
+    src: '/images/books/book-cover-burgundy.webp',
+    baseHex: '#5A1826',
+    spineColor: '#FBBF24',
+  },
+  {
+    id: 'teal',
+    arabicName: 'الفيروزي الأندلسي الداكن',
+    src: '/images/books/book-cover-teal.webp',
+    baseHex: '#0D4A52',
+    spineColor: '#F59E0B',
+  },
+  {
+    id: 'brown',
+    arabicName: 'البني الكلاسيكي المُعتّق',
+    src: '/images/books/book-cover-brown.webp',
+    baseHex: '#4A2C1D',
+    spineColor: '#FBBF24',
+  },
+  {
+    id: 'olive',
+    arabicName: 'الزيتوني الملكي العميق',
+    src: '/images/books/book-cover-olive.webp',
+    baseHex: '#3A451E',
+    spineColor: '#EAB308',
+  },
+  {
+    id: 'plum',
+    arabicName: 'البنفسجي الأرجواني الداكن',
+    src: '/images/books/book-cover-plum.webp',
+    baseHex: '#3B1E4A',
+    spineColor: '#F59E0B',
+  },
+] as const;
+
 export interface IslamicLessonBookCardProps {
   lesson: IslamicCurriculumLesson;
+  displayIndex?: number;
   isDone: boolean;
   isFav: boolean;
   onOpen: (lessonId: number) => void;
@@ -25,32 +98,31 @@ export function getBookTitleSizeClass(title: string): string {
   return 'text-[9.5px] sm:text-[11px] leading-[1.38]';
 }
 
-export function getBookCoverForLesson(lesson: IslamicCurriculumLesson): {
-  src: string;
-  variant: 'emerald' | 'navy';
-  spineColor: string;
-} {
-  // تناوب أنيق بين الغلاف الأخضر الزمردي المُذهّب والكحلي الملكي المُذهّب
-  const useNavy = lesson.term === 2 || (lesson.term === 3 && lesson.id % 2 === 0) || (lesson.term === 1 && lesson.id % 2 === 0);
-  if (useNavy) {
-    return {
-      src: '/images/books/book-cover-navy.webp',
-      variant: 'navy',
-      spineColor: '#D97706',
-    };
-  }
-  return {
-    src: '/images/books/book-cover-emerald.webp',
-    variant: 'emerald',
-    spineColor: '#F59E0B',
-  };
+/**
+ * توزيع ذكي يمنع تجاور أي كتابين بنفس اللون في شبكة العرض (2 عمود على الهاتف أو 3 أعمدة على الحاسوب).
+ * بما أن عدد الألوان (7) أولي بالنسبة لـ 2 و3، فإن التقدم الدوري بـ displayIndex يمنع أي تكرار
+ * أفقي أو عمودي أو قطري حتى بعد تطبيق البحث أو التصفية.
+ */
+export function getBookCoverForLesson(
+  lesson: IslamicCurriculumLesson,
+  displayIndex?: number,
+): IslamicBookCoverTheme {
+  const n = ISLAMIC_BOOK_PALETTE.length;
+  const levelOffset = ((lesson.level ?? 3) - 1) * 2;
+  const rawIdx =
+    typeof displayIndex === 'number' && displayIndex >= 0
+      ? levelOffset + displayIndex
+      : levelOffset + Math.max(0, (lesson.id || 1) - 1);
+  const idx = ((rawIdx % n) + n) % n;
+  return ISLAMIC_BOOK_PALETTE[idx];
 }
 
 export const IslamicLessonBookCard: React.FC<IslamicLessonBookCardProps> = React.memo(
-  ({ lesson, isDone, isFav, onOpen, onToggleFav, onPrefetch }) => {
-    const cover = getBookCoverForLesson(lesson);
+  ({ lesson, displayIndex, isDone, isFav, onOpen, onToggleFav, onPrefetch }) => {
+    const cover = getBookCoverForLesson(lesson, displayIndex);
     const cleanTitle = cleanLessonBookTitle(lesson.display);
     const titleSizeClass = getBookTitleSizeClass(cleanTitle);
+    const isPriority = typeof displayIndex === 'number' ? displayIndex < 6 : lesson.id <= 6;
 
     return (
       <div
@@ -66,23 +138,25 @@ export const IslamicLessonBookCard: React.FC<IslamicLessonBookCardProps> = React
         onPointerEnter={onPrefetch}
         onTouchStart={onPrefetch}
         aria-label={`فتح درس: ${cleanTitle}`}
+        data-book-color={cover.id}
         className="cv-book group relative aspect-[3/4] w-full overflow-hidden rounded-l-2xl rounded-r-md cursor-pointer select-none transition-transform duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98]"
         style={{
-          backgroundColor: cover.variant === 'navy' ? '#0C213D' : '#083625',
+          backgroundColor: cover.baseHex,
           borderRight: `4px solid ${cover.spineColor}`,
           boxShadow:
             '0 12px 24px -10px rgba(2, 6, 23, 0.58), inset -6px 0 12px rgba(0, 0, 0, 0.36)',
         }}
       >
-        {/* صورة غلاف الكتاب الإسلامي المُذهّب (ملفان محليان مشتركان من الكاش) */}
+        {/* صورة غلاف الكتاب الإسلامي المُذهّب (7 ألوان تراثية محلية مخزّنة في الكاش) */}
         <img
           src={cover.src}
           alt=""
           aria-hidden="true"
           width={480}
           height={640}
-          loading={lesson.id <= 6 ? 'eager' : 'lazy'}
+          loading={isPriority ? 'eager' : 'lazy'}
           decoding="async"
+          {...(isPriority ? { fetchPriority: 'high' as const } : {})}
           onError={(e) => {
             const img = e.currentTarget;
             if (!img.dataset.retried) {
@@ -163,7 +237,8 @@ export const IslamicLessonBookCard: React.FC<IslamicLessonBookCardProps> = React
         </div>
 
         {/* الشريط السفلي الهادئ: حالة الدرس ومؤشرات الملخص والاستذكار والفيديو */}
-        <div className="absolute bottom-2 inset-x-2 z-10 flex items-center justify-between gap-1 rounded-lg px-2 py-1 border"
+        <div
+          className="absolute bottom-2 inset-x-2 z-10 flex items-center justify-between gap-1 rounded-lg px-2 py-1 border"
           style={{
             backgroundColor: 'rgba(6, 14, 24, 0.84)',
             borderColor: 'rgba(251, 191, 36, 0.38)',

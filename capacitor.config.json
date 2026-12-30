@@ -2,7 +2,6 @@
   "appId": "dz.charef.islamicsecondary",
   "appName": "العلوم الإسلامية",
   "webDir": "dist",
-  "bundledWebRuntime": false,
   "server": {
     "androidScheme": "https",
     "cleartext": false

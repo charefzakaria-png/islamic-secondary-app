@@ -157,7 +157,13 @@ const VisualPortalCardInner: React.FC<VisualPortalCardProps> = ({
         {...(priority ? { fetchPriority: 'high' as const } : {})}
         className={`pointer-events-none absolute inset-0 w-full h-full object-cover ${objectPosClass} transition-transform duration-500 ease-out group-hover:scale-105`}
         onError={(e) => {
-          (e.currentTarget as HTMLImageElement).style.opacity = '0';
+          const img = e.currentTarget as HTMLImageElement;
+          if (!img.dataset.retried) {
+            img.dataset.retried = '1';
+            img.src = `${imageSrc}?r=1`;
+          } else {
+            img.style.opacity = '0';
+          }
         }}
       />
 

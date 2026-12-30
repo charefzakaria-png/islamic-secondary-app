@@ -14,6 +14,9 @@ import {
 } from '../services/appPlatform';
 import type { AppConfigRecord } from '../types';
 
+const FALLBACK_UPDATE_MESSAGE =
+  'تحديث جديد متوفر لمنصة العلوم الإسلامية! أعد تحميل التطبيق الآن للاستمتاع بأغلفة الكتب الإسلامية الملونة، خلفيات المساجد الجديدة للتحديات، وسرعة التصفح الفائقة.';
+
 export const RemoteUpdateBanner: React.FC = () => {
   const { playFeedback } = useTheme();
   const [config, setConfig] = useState<AppConfigRecord | null>(null);
@@ -28,12 +31,10 @@ export const RemoteUpdateBanner: React.FC = () => {
       });
     };
 
-    // فحص فوري عند فتح التطبيق
     void fetchAppConfig().then((cfg) => {
       if (active) setConfig(cfg);
     });
 
-    // إعادة الفحص تلقائياً فور عودة الإنترنت أو العودة للتطبيق (مهم لوضع الأوفلاين في APK وPWA)
     const onVisibility = () => {
       if (document.visibilityState === 'visible') refreshRemoteConfig();
     };
@@ -63,17 +64,27 @@ export const RemoteUpdateBanner: React.FC = () => {
 
   const platform = detectSourcePlatform();
   const isApk = platform === 'android_apk';
+  const showApkButton = isApk || APP_EDITION === 'v2_islamic';
   const apkUrl =
     (config.apkDownloadUrl || '').trim() || DEFAULT_APP_CONFIG.apkDownloadUrl;
+  const displayNotes = (config.updateNotes || '').trim() || FALLBACK_UPDATE_MESSAGE;
 
-  const handleUpdateClick = () => {
+  const openApkDownload = () => {
     playFeedback('success');
-    if (isApk) {
-      window.open(apkUrl, '_blank', 'noopener,noreferrer');
+    const tgOpenLink = (
+      window as unknown as {
+        Telegram?: { WebApp?: { openLink?: (url: string) => void } };
+      }
+    ).Telegram?.WebApp?.openLink;
+    if (typeof tgOpenLink === 'function') {
+      tgOpenLink(apkUrl);
       return;
     }
+    window.open(apkUrl, '_blank', 'noopener,noreferrer');
+  };
 
-    // للويب/PWA: تفعيل أي Service Worker منتظر أو إعادة تحميل فورية مع مسح الكاش
+  const handleWebRefresh = () => {
+    playFeedback('success');
     if ('serviceWorker' in navigator) {
       void navigator.serviceWorker
         .getRegistrations()
@@ -93,7 +104,9 @@ export const RemoteUpdateBanner: React.FC = () => {
 
   return (
     <div
-      className="animate-fade-slide-up rounded-2xl border-2 p-3.5 space-y-2 shadow-lg"
+      role="status"
+      aria-live="polite"
+      className="animate-fade-slide-up rounded-2xl border-2 p-3.5 space-y-2.5 shadow-lg"
       style={{
         backgroundColor: 'var(--bg-card-elevated)',
         borderColor: 'var(--accent-gold)',
@@ -101,21 +114,19 @@ export const RemoteUpdateBanner: React.FC = () => {
       }}
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="space-y-0.5">
+        <div className="space-y-1">
           <div
             className="font-display text-xs sm:text-sm font-extrabold flex items-center gap-1.5"
             style={{ color: 'var(--accent-gold-text)' }}
           >
             <Sparkles className="w-4 h-4 shrink-0" />
             <span>
-              يتوفر تحديث جديد لتطبيق العلوم الإسلامية (v{targetVersion})
+              تحديث جديد متوفر لمنصة العلوم الإسلامية (v{targetVersion})!
             </span>
           </div>
-          {config.updateNotes && (
-            <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              {config.updateNotes}
-            </p>
-          )}
+          <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            {displayNotes}
+          </p>
         </div>
         <button
           type="button"
@@ -128,18 +139,52 @@ export const RemoteUpdateBanner: React.FC = () => {
         </button>
       </div>
 
-      <button
-        type="button"
-        onClick={handleUpdateClick}
-        className="tactile-press w-full inline-flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-extrabold"
-        style={{
-          background: 'var(--btn-gold-bg)',
-          color: 'var(--btn-gold-text)',
-        }}
-      >
-        {isApk ? <Download className="w-4 h-4" /> : <RefreshCw className="w-4 h-4" />}
-        <span>{isApk ? 'تحميل أحدث نسخة APK الآن' : 'تحديث التطبيق الآن'}</span>
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        {showApkButton ? (
+          <>
+            <button
+              type="button"
+              onClick={openApkDownload}
+              className="tactile-press flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-extrabold shadow-sm"
+              style={{
+                background: 'var(--btn-gold-bg)',
+                color: 'var(--btn-gold-text)',
+              }}
+            >
+              <Download className="w-4 h-4 shrink-0" />
+              <span>تحميل وتثبيت التحديث الجديد (APK) 📥</span>
+            </button>
+            {!isApk && (
+              <button
+                type="button"
+                onClick={handleWebRefresh}
+                className="tactile-press inline-flex items-center justify-center gap-1.5 rounded-xl border py-2.5 px-3 text-xs font-bold"
+                style={{
+                  backgroundColor: 'var(--bg-surface-subtle)',
+                  borderColor: 'var(--border-gold)',
+                  color: 'var(--accent-gold-text)',
+                }}
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>تحديث الويب</span>
+              </button>
+            )}
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={handleWebRefresh}
+            className="tactile-press w-full inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold"
+            style={{
+              background: 'var(--btn-gold-bg)',
+              color: 'var(--btn-gold-text)',
+            }}
+          >
+            <RefreshCw className="w-4 h-4" />
+            <span>تحديث المنصة الآن</span>
+          </button>
+        )}
+      </div>
     </div>
   );
 };

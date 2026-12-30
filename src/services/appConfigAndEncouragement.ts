@@ -54,10 +54,10 @@ export const PRESET_TEACHER_BADGES = [
 export const DEFAULT_APP_CONFIG: AppConfigRecord = {
   bacExamDate: '2027-06-15T08:00:00+01:00',
   bacExamLabel: 'امتحان شهادة البكالوريا — دورة جوان 2027',
-  latestVersion: '1.2.4',
-  v1LatestVersion: '2.7.3',
+  latestVersion: '1.5.0',
+  v1LatestVersion: '3.1.0',
   updateNotes:
-    'الإصدار 1.2.4: تحسين حقل دخول الأستاذ (كتابة LTR + زر إظهار/إخفاء كلمة المرور 👁️) وتحديث سلس فوق النسخة السابقة.',
+    'تحديث جديد متوفر لمنصة العلوم الإسلامية! أعد تحميل التطبيق الآن للاستمتاع بأغلفة الكتب الإسلامية الملونة، خلفيات المساجد الجديدة للتحديات، وسرعة التصفح الفائقة.',
   apkDownloadUrl:
     'https://github.com/charefzakaria-png/islamic-secondary-app/releases/latest/download/islamic-secondary-app-charef.apk',
 };
@@ -187,16 +187,38 @@ export async function fetchAppConfig(): Promise<AppConfigRecord> {
     return cached;
   }
 
-  // قراءة مباشرة من جدول app_config عبر سياسة القراءة العامة (أسرع ويعمل أوفلاين بالكاش)
   if (supabase) {
     try {
-      const { data, error } = await supabase
-        .from('app_config')
-        .select('*')
-        .eq('config_key', 'global')
-        .maybeSingle();
-      if (!error && data) {
-        const mapped = mapRemoteConfig(data);
+      // قراءة مرنة تدعم صفوف الجدول سواء كانت مفهرسة بـ id أو config_key ('v2_islamic' / 'v1_all' / 'global')
+      const { data, error } = await supabase.from('app_config').select('*').limit(10);
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const matchKey = (r: any, k: string) =>
+          String(r?.id || '') === k || String(r?.config_key || '') === k;
+        const v2Row = data.find((r: any) => matchKey(r, 'v2_islamic'));
+        const v1Row = data.find((r: any) => matchKey(r, 'v1_all'));
+        const globalRow = data.find((r: any) => matchKey(r, 'global')) || data[0];
+        const editionRow = APP_EDITION === 'v2_islamic' ? v2Row : v1Row;
+        const mergedRow = {
+          ...globalRow,
+          ...(editionRow || {}),
+          latest_version:
+            v2Row?.latest_version || globalRow?.latest_version || DEFAULT_APP_CONFIG.latestVersion,
+          v1_latest_version:
+            v1Row?.latest_version ||
+            globalRow?.v1_latest_version ||
+            DEFAULT_APP_CONFIG.v1LatestVersion,
+          apk_download_url:
+            v2Row?.apk_download_url ||
+            editionRow?.apk_download_url ||
+            globalRow?.apk_download_url ||
+            DEFAULT_APP_CONFIG.apkDownloadUrl,
+          update_notes:
+            editionRow?.update_notes ||
+            v2Row?.update_notes ||
+            globalRow?.update_notes ||
+            DEFAULT_APP_CONFIG.updateNotes,
+        };
+        const mapped = mapRemoteConfig(mergedRow);
         saveCachedAppConfig(mapped);
         return mapped;
       }
@@ -231,9 +253,6 @@ export async function fetchAppConfig(): Promise<AppConfigRecord> {
   return cached;
 }
 
-/**
- * 2. تعديل العدّ التنازلي للبكالوريا وإعدادات التحديث عبر دالة RPC الآمنة admin_update_app_config
- */
 export async function updateAdminAppConfig(
   patch: Partial<AppConfigRecord>,
   explicitPin?: string,
@@ -289,9 +308,6 @@ export async function updateAdminAppConfig(
   return merged;
 }
 
-/**
- * 1. إرسال التشجيع والوسام للتلميذ عبر دالة RPC الآمنة admin_encourage_student
- */
 export async function sendTeacherEncouragement(params: {
   submissionId: string;
   teacherBadge: string;
@@ -345,7 +361,6 @@ export async function sendTeacherEncouragement(params: {
     }
   }
 
-  // تحديث الكاش المحلي للمشاركات ليعكس التشجيع فوراً
   try {
     const rawLocal = safeGet('bac_student_submissions_v1');
     if (rawLocal) {
@@ -414,6 +429,7 @@ export async function sendBulkTeacherEncouragement(params: {
     }
   }
 
+  // تحديث الكاش المحلي للمشاركات ليعكس التشجيع الجماعي فوراً
   try {
     const idSet = new Set(updatedIds);
     const rawLocal = safeGet('bac_student_submissions_v1');
@@ -446,9 +462,6 @@ export async function sendBulkTeacherEncouragement(params: {
   };
 }
 
-/**
- * 4. جلب إحصائيات الزوار حسب النسخة والمنصة عبر دالة RPC الآمنة admin_get_visits_stats
- */
 export async function fetchAdminVisitsStatsRpc(
   explicitPin?: string,
 ): Promise<VisitPlatformStatRow[]> {

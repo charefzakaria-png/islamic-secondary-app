@@ -210,9 +210,9 @@ export const GroupsAndCustomScreen: React.FC = () => {
             </div>
           </div>
 
-          {/* قائمة المجموعات — بطاقات مصوّرة بطابع إسلامي راقٍ */}
+          {/* قائمة المجموعات — بطاقات مصوّرة بمساجد فريدة (0% تكرار) */}
           <div className="space-y-3">
-            {filteredGroups.map((grp) => {
+            {filteredGroups.map((grp, idx) => {
               const best = bestScoreByGroup.get(grp.id);
               const visual = getIslamicChallengePortalVisual(grp);
               return (
@@ -220,6 +220,7 @@ export const GroupsAndCustomScreen: React.FC = () => {
                   key={grp.id}
                   imageSrc={visual.src}
                   imageAlt={visual.alt}
+                  priority={idx < 2}
                   accent={best !== undefined && best >= 15 ? 'gold' : visual.accent}
                   minHeightClass="min-h-[162px]"
                   icon={<FileCheck2 className="w-5 h-5" />}
@@ -227,9 +228,9 @@ export const GroupsAndCustomScreen: React.FC = () => {
                   secondaryBadge={
                     !grp.isOpen ? (
                       <span
-                        className="inline-flex items-center gap-1 text-[10px] font-bold border px-2 py-0.5 rounded-full backdrop-blur-md"
+                        className="inline-flex items-center gap-1 text-[10px] font-bold border px-2 py-0.5 rounded-full"
                         style={{
-                          backgroundColor: 'rgba(127, 29, 29, 0.82)',
+                          backgroundColor: 'rgba(127, 29, 29, 0.88)',
                           color: '#FECACA',
                           borderColor: 'rgba(248, 113, 113, 0.5)',
                         }}
@@ -239,9 +240,9 @@ export const GroupsAndCustomScreen: React.FC = () => {
                       </span>
                     ) : best !== undefined ? (
                       <span
-                        className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border backdrop-blur-md"
+                        className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border"
                         style={{
-                          backgroundColor: 'rgba(6, 78, 59, 0.82)',
+                          backgroundColor: 'rgba(6, 78, 59, 0.88)',
                           color: '#D1FAE5',
                           borderColor: 'rgba(52, 211, 153, 0.5)',
                         }}
@@ -262,7 +263,7 @@ export const GroupsAndCustomScreen: React.FC = () => {
                     </span>
                   }
                   footerRight={
-                    <span className="inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 border border-white/25 bg-white/10 backdrop-blur-md text-[11px] font-bold">
+                    <span className="inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 border border-white/25 bg-black/35 text-[11px] font-bold">
                       <Play className="w-3 h-3" />
                       <span>دخول التحدي</span>
                     </span>
